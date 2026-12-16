@@ -1,0 +1,2613 @@
+{
+  "title": "MoMA — ER model v0.2",
+  "database": "mysql",
+  "tables": [
+    {
+      "id": 0,
+      "name": "departments",
+      "x": 0,
+      "y": 40,
+      "color": "#2563eb",
+      "fields": [
+        {
+          "id": 0,
+          "name": "department_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор отдела; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Название; NN, UQ",
+          "size": "150"
+        },
+        {
+          "id": 2,
+          "name": "description",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Описание; NULL"
+        }
+      ],
+      "comment": "Музейный отдел. Справочник подразделений, отвечающих за фонд.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 1,
+      "name": "artists",
+      "x": 0,
+      "y": 310,
+      "color": "#2563eb",
+      "fields": [
+        {
+          "id": 0,
+          "name": "artist_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор автора; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "moma_constituent_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": false,
+          "increment": false,
+          "comment": "Идентификатор MoMA; NULL, UQ",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "display_name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Отображаемое имя; NN",
+          "size": "300"
+        },
+        {
+          "id": 3,
+          "name": "biography",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Биография; NULL"
+        },
+        {
+          "id": 4,
+          "name": "nationality",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Национальность; NULL",
+          "size": "150"
+        },
+        {
+          "id": 5,
+          "name": "begin_year",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Год рождения/основания; NULL"
+        },
+        {
+          "id": 6,
+          "name": "end_year",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Год смерти/прекращения; NULL"
+        },
+        {
+          "id": 7,
+          "name": "gender",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Пол (как в источнике); NULL",
+          "size": "100"
+        },
+        {
+          "id": 8,
+          "name": "wikidata_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Wikidata ID; NULL",
+          "size": "40"
+        },
+        {
+          "id": 9,
+          "name": "ulan_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Getty ULAN ID; NULL",
+          "size": "40"
+        }
+      ],
+      "comment": "Автор. Автор может быть физическим лицом, коллективом или организацией; имя не уникально. Годы могут быть неизвестны; по профилю 0 является служебным значением отсутствующей даты (в том числе неизвестная дата окончания). Переводить 0 в NULL, не считать автоматически автора живым. Известные годы упорядочены begin_year <= end_year; для ненулевых пар CHECK. Сомнительные несовместимые значения не исправлять автоматически; журналировать.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 2,
+      "name": "classifications",
+      "x": 455,
+      "y": 40,
+      "color": "#2563eb",
+      "fields": [
+        {
+          "id": 0,
+          "name": "classification_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор категории; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Наименование; NN, UQ",
+          "size": "150"
+        },
+        {
+          "id": 2,
+          "name": "description",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Описание; NULL"
+        }
+      ],
+      "comment": "Категория произведения. ",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 3,
+      "name": "artworks",
+      "x": 910,
+      "y": 40,
+      "color": "#2563eb",
+      "fields": [
+        {
+          "id": 0,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор произведения; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "moma_object_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": false,
+          "increment": false,
+          "comment": "Идентификатор MoMA; NULL, UQ",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "accession_number",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Инвентарный номер; NN, обычный индекс; НЕ UQ",
+          "size": "150"
+        },
+        {
+          "id": 3,
+          "name": "title",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Название; NULL для MoMA, NN для SYNTHETIC",
+          "size": "1000"
+        },
+        {
+          "id": 4,
+          "name": "department_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Отдел; NN, FK departments",
+          "unsigned": true
+        },
+        {
+          "id": 5,
+          "name": "classification_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Категория; NN, FK classifications",
+          "unsigned": true
+        },
+        {
+          "id": 6,
+          "name": "creation_date_text",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Дата/период создания как текст; NULL",
+          "size": "250"
+        },
+        {
+          "id": 7,
+          "name": "medium",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Материал и техника; NULL"
+        },
+        {
+          "id": 8,
+          "name": "dimensions",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Размеры в исходном виде; NULL"
+        },
+        {
+          "id": 9,
+          "name": "height_cm",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Высота (см); NULL, >=0",
+          "size": "22,16"
+        },
+        {
+          "id": 10,
+          "name": "width_cm",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Ширина (см); NULL, >=0",
+          "size": "22,16"
+        },
+        {
+          "id": 11,
+          "name": "depth_cm",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Глубина (см); NULL, >=0",
+          "size": "22,16"
+        },
+        {
+          "id": 12,
+          "name": "acquired_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Дата поступления; NULL"
+        },
+        {
+          "id": 13,
+          "name": "credit_line",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Сведения о приобретении; NULL"
+        },
+        {
+          "id": 14,
+          "name": "is_cataloged",
+          "type": "BOOLEAN",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Каталогизировано; NULL"
+        },
+        {
+          "id": 15,
+          "name": "source_url",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Ссылка на каталог; NULL",
+          "size": "1000"
+        },
+        {
+          "id": 16,
+          "name": "source_on_view",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Публичное место показа из снимка; NULL; только справочная строка, не фактическое движение",
+          "size": "150"
+        },
+        {
+          "id": 17,
+          "name": "source_kind",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Происхождение записи; NN, MOMA/SYNTHETIC",
+          "size": "12"
+        }
+      ],
+      "comment": "Произведение искусства. У MoMA запись о годе создания может содержать диапазон/текст. Не приводить её принудительно к DATE. Профиль CSV выявил 39 пустых названий, 4 названия длиннее 500 символов и один повтор инвентарного номера MR4606.30 у ObjectID 107303 и 460754. Сохранять обе записи без слияния, логировать повтор номера, уникальность обеспечивать по moma_object_id. Пустое название → NULL; отображаемое название «Без названия» формировать в запросе, не придумывать факт. Пустой регистрационный номер или некорректный ObjectID — reject, но в текущем снимке не обнаружены. Поле source_on_view содержит публичную метку показа именно на момент снимка, включая возможную PS1; не использовать его для автоматического построения исторического журнала. Отсутствующий отдел или класс допустимо нормализовать в явную справочную категорию «Unknown (source missing)» (не фактический отдел). MOMA требует moma_object_id; SYNTHETIC — без внешнего ID, синтетические инвентарные номера с префиксом EDU-.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_artworks_accession_number",
+          "fields": [
+            "accession_number"
+          ],
+          "unique": false
+        },
+        {
+          "id": 1,
+          "name": "ix_artworks_department_id_classification_id",
+          "fields": [
+            "department_id",
+            "classification_id"
+          ],
+          "unique": false
+        },
+        {
+          "id": 2,
+          "name": "ix_artworks_acquired_on",
+          "fields": [
+            "acquired_on"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 4,
+      "name": "locations",
+      "x": 1365,
+      "y": 420,
+      "color": "#64748b",
+      "fields": [
+        {
+          "id": 0,
+          "name": "location_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Код помещения; NN, UQ",
+          "size": "50"
+        },
+        {
+          "id": 2,
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Наименование; NN",
+          "size": "150"
+        },
+        {
+          "id": 3,
+          "name": "location_type",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Тип; NN: GALLERY/STORAGE/WORKSHOP",
+          "size": "20"
+        },
+        {
+          "id": 4,
+          "name": "floor_number",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Этаж; NULL"
+        },
+        {
+          "id": 5,
+          "name": "capacity",
+          "type": "INT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Вместимость посетителей; NULL, >0 если задана",
+          "unsigned": true
+        }
+      ],
+      "comment": "Помещение. Логические пространства; зал, хранилище, реставрационная мастерская. Не предоставляем реальные закрытые адреса хранения.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 5,
+      "name": "employees",
+      "x": 1365,
+      "y": 40,
+      "color": "#64748b",
+      "fields": [
+        {
+          "id": 0,
+          "name": "employee_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "employee_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Табельный номер; NN, UQ",
+          "size": "50"
+        },
+        {
+          "id": 2,
+          "name": "full_name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Имя; NN",
+          "size": "250"
+        },
+        {
+          "id": 3,
+          "name": "job_role",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Роль; NN: REGISTRAR/CURATOR/GUIDE/CONSERVATOR/CASHIER/COORDINATOR",
+          "size": "20"
+        },
+        {
+          "id": 4,
+          "name": "department_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Отдел; NULL, FK departments",
+          "unsigned": true
+        },
+        {
+          "id": 5,
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "default": "1",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Активность; NN, default 1"
+        }
+      ],
+      "comment": "Сотрудник. Тестовые сотрудники вымышлены. Упрощение: одна профессиональная роль.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 6,
+      "name": "artwork_movements",
+      "x": 910,
+      "y": 790,
+      "color": "#64748b",
+      "fields": [
+        {
+          "id": 0,
+          "name": "movement_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор перемещения; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Произведение; NN, FK artworks",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "from_location_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Откуда; NULL, FK locations",
+          "unsigned": true
+        },
+        {
+          "id": 3,
+          "name": "to_location_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Куда; NN, FK locations",
+          "unsigned": true
+        },
+        {
+          "id": 4,
+          "name": "moved_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Время; NN",
+          "size": "6"
+        },
+        {
+          "id": 5,
+          "name": "employee_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Ответственный; NN, FK employees",
+          "unsigned": true
+        },
+        {
+          "id": 6,
+          "name": "reason",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Основание; NN",
+          "size": "255"
+        }
+      ],
+      "comment": "Перемещение произведения. Журнал только фактических движений. Текущее место = место назначения последней записи по moved_at, movement_id. Без движения место неизвестно. История не редактируется/не удаляется при обычном использовании. UQ(artwork_id,moved_at); from допускается NULL только для первого движения; иначе совпадает с текущим местом и отличается от назначения.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "uq_artwork_movements_artwork_id_moved_at",
+          "fields": [
+            "artwork_id",
+            "moved_at"
+          ],
+          "unique": true
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 7,
+      "name": "exhibitions",
+      "x": 455,
+      "y": 790,
+      "color": "#7c3aed",
+      "fields": [
+        {
+          "id": 0,
+          "name": "exhibition_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "title",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Название; NN",
+          "size": "300"
+        },
+        {
+          "id": 2,
+          "name": "description",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Описание; NULL"
+        },
+        {
+          "id": 3,
+          "name": "starts_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Начало; NN"
+        },
+        {
+          "id": 4,
+          "name": "ends_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Окончание; NN"
+        },
+        {
+          "id": 5,
+          "name": "status",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Статус; NN: DRAFT/CONFIRMED/COMPLETED/CANCELLED",
+          "size": "20"
+        },
+        {
+          "id": 6,
+          "name": "curator_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Куратор; NN, FK employees",
+          "unsigned": true
+        },
+        {
+          "id": 7,
+          "name": "source_url",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Ссылка на публичное описание; NULL",
+          "size": "1000"
+        }
+      ],
+      "comment": "Выставка. Обе границы даты включительны; статус отражает этап жизненного цикла, «идёт сегодня» выводится по датам и статусу. Состав и даты утверждённой/завершённой выставки замораживаются, изменения требуют возврата в черновик до начала.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_exhibitions_status_starts_on_ends_on",
+          "fields": [
+            "status",
+            "starts_on",
+            "ends_on"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 8,
+      "name": "tour_programs",
+      "x": 1820,
+      "y": 40,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "program_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "title",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Название; NN",
+          "size": "250"
+        },
+        {
+          "id": 2,
+          "name": "description",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Тематика/описание; NULL"
+        },
+        {
+          "id": 3,
+          "name": "tour_type",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Тип программы; NN: COLLECTION/EXHIBITION/ARCHITECTURE",
+          "size": "20"
+        },
+        {
+          "id": 4,
+          "name": "duration_min",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Нормативная длительность (мин); NN, >0",
+          "unsigned": true
+        },
+        {
+          "id": 5,
+          "name": "default_language",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Язык по умолчанию; NN",
+          "size": "20"
+        },
+        {
+          "id": 6,
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "default": "1",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Активность; NN, default 1"
+        }
+      ],
+      "comment": "Экскурсионная программа. ",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 9,
+      "name": "museum_schedule",
+      "x": 2730,
+      "y": 40,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "visit_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Дата; PK"
+        },
+        {
+          "id": 1,
+          "name": "is_open",
+          "type": "BOOLEAN",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Открыт для обычных посещений; NN"
+        },
+        {
+          "id": 2,
+          "name": "opens_at",
+          "type": "TIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Время открытия; NULL"
+        },
+        {
+          "id": 3,
+          "name": "closes_at",
+          "type": "TIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Время закрытия; NULL"
+        },
+        {
+          "id": 4,
+          "name": "note",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Примечание; NULL",
+          "size": "300"
+        }
+      ],
+      "comment": "День работы музея. Если открыт — обе границы NN, opens_at < closes_at, в пределах суток. Если закрыт — обе NULL. Не используем только день недели: календарь фиксирует исключения.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 10,
+      "name": "tour_sessions",
+      "x": 2275,
+      "y": 40,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "session_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "program_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Программа; NN, FK tour_programs",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "guide_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Экскурсовод; NN, FK employees",
+          "unsigned": true
+        },
+        {
+          "id": 3,
+          "name": "visit_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Дата сеанса; NN, FK museum_schedule"
+        },
+        {
+          "id": 4,
+          "name": "starts_at",
+          "type": "TIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Начало; NN"
+        },
+        {
+          "id": 5,
+          "name": "ends_at",
+          "type": "TIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Окончание; NN"
+        },
+        {
+          "id": 6,
+          "name": "language_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Язык; NN",
+          "size": "20"
+        },
+        {
+          "id": 7,
+          "name": "access_mode",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Режим; NN: REGULAR/PRIVATE",
+          "size": "20"
+        },
+        {
+          "id": 8,
+          "name": "capacity",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Вместимость; NN, >0",
+          "unsigned": true
+        },
+        {
+          "id": 9,
+          "name": "status",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Статус; NN: SCHEDULED/COMPLETED/CANCELLED",
+          "size": "20"
+        }
+      ],
+      "comment": "Сеанс экскурсии. starts_at < ends_at; интервалы [start,end), один день. UQ(session_id,visit_date) — для составного FK билета. REGULAR только внутри часов открытого музея; PRIVATE может быть вне обычных часов в открытый день (упрощение). Фактическую продолжительность определяет разность времён, а не дублирующая колонка.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "uq_tour_sessions_session_id_visit_date",
+          "fields": [
+            "session_id",
+            "visit_date"
+          ],
+          "unique": true
+        },
+        {
+          "id": 1,
+          "name": "ix_tour_sessions_guide_id_visit_date_starts_at_ends_at",
+          "fields": [
+            "guide_id",
+            "visit_date",
+            "starts_at",
+            "ends_at"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 11,
+      "name": "ticket_tariffs",
+      "x": 1820,
+      "y": 630,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "tariff_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Код тарифа; NN, UQ",
+          "size": "60"
+        },
+        {
+          "id": 2,
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Наименование; NN",
+          "size": "150"
+        },
+        {
+          "id": 3,
+          "name": "ticket_kind",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Вид услуги; NN: ADMISSION/TOUR",
+          "size": "20"
+        },
+        {
+          "id": 4,
+          "name": "visitor_category",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Категория посетителя; NN",
+          "size": "40"
+        },
+        {
+          "id": 5,
+          "name": "price_usd",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Цена USD; NN, >=0",
+          "size": "10,2"
+        },
+        {
+          "id": 6,
+          "name": "valid_from",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Действует с даты; NN"
+        },
+        {
+          "id": 7,
+          "name": "valid_to",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Действует до даты включительно; NULL, >=valid_from"
+        },
+        {
+          "id": 8,
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "default": "1",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Активен; NN, default 1"
+        }
+      ],
+      "comment": "Тариф. Тарифы версионируются: новый код/запись при пересмотре цены. Срок проверяется на дату оформления заказа (по местному времени); цена уже оформленного билета хранится отдельно. Не моделируем подтверждение права на льготу.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 12,
+      "name": "orders",
+      "x": 2730,
+      "y": 630,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "order_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "order_number",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Номер заказа; NN, UQ",
+          "size": "64"
+        },
+        {
+          "id": 2,
+          "name": "created_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Оформлен; NN",
+          "size": "6"
+        },
+        {
+          "id": 3,
+          "name": "sales_channel",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Канал продажи; NN: ONLINE/BOX_OFFICE",
+          "size": "15"
+        },
+        {
+          "id": 4,
+          "name": "buyer_email",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Электронная почта покупателя; NULL",
+          "size": "254"
+        }
+      ],
+      "comment": "Заказ. Первичный факт продажи фиксируется заказом, подтверждение оплаты вне scope. Сумма и статус заказа выводятся по билетам. Заказ и хотя бы один билет создаются в единой транзакции; пустой заказ не считается допустимым состоянием после commit.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_orders_created_at",
+          "fields": [
+            "created_at"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 13,
+      "name": "tickets",
+      "x": 2275,
+      "y": 630,
+      "color": "#0d9488",
+      "fields": [
+        {
+          "id": 0,
+          "name": "ticket_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "ticket_number",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "Номер билета; NN, UQ",
+          "size": "64"
+        },
+        {
+          "id": 2,
+          "name": "order_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Заказ; NN, FK orders",
+          "unsigned": true
+        },
+        {
+          "id": 3,
+          "name": "tariff_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Тариф; NN, FK ticket_tariffs",
+          "unsigned": true
+        },
+        {
+          "id": 4,
+          "name": "visit_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Дата посещения; NN, FK museum_schedule"
+        },
+        {
+          "id": 5,
+          "name": "session_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Сеанс; NULL",
+          "unsigned": true
+        },
+        {
+          "id": 6,
+          "name": "paid_price_usd",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Фактическая цена USD; NN, >=0",
+          "size": "10,2"
+        },
+        {
+          "id": 7,
+          "name": "status",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Статус; NN: ISSUED/USED/CANCELLED",
+          "size": "15"
+        },
+        {
+          "id": 8,
+          "name": "used_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Время использования; NULL",
+          "size": "6"
+        },
+        {
+          "id": 9,
+          "name": "cancelled_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Время отмены; NULL",
+          "size": "6"
+        }
+      ],
+      "comment": "Билет. FK(session_id,visit_date) → tour_sessions(session_id,visit_date); для обычного билета session_id NULL. ADMISSION ↔ NULL; TOUR ↔ NN; тип выводится по тарифу. USED требует used_at и отсутствия cancelled_at; CANCELLED требует cancelled_at и отсутствия used_at; ISSUED — обе NULL. ISSUED/USED занимают место; CANCELLED освобождает. Стоимость отменённого билета сохраняется, в сумме выручки его исключаем (учебный полный возврат).",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_tickets_session_id_status",
+          "fields": [
+            "session_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "id": 1,
+          "name": "ix_tickets_visit_date_status",
+          "fields": [
+            "visit_date",
+            "status"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 14,
+      "name": "condition_reports",
+      "x": 455,
+      "y": 1220,
+      "color": "#d97706",
+      "fields": [
+        {
+          "id": 0,
+          "name": "report_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Произведение; NN, FK artworks",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "inspector_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Реставратор; NN, FK employees",
+          "unsigned": true
+        },
+        {
+          "id": 3,
+          "name": "inspected_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Дата и время осмотра; NN",
+          "size": "6"
+        },
+        {
+          "id": 4,
+          "name": "condition_grade",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Состояние; NN: GOOD/FAIR/POOR/CRITICAL",
+          "size": "20"
+        },
+        {
+          "id": 5,
+          "name": "findings",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Описание; NN"
+        },
+        {
+          "id": 6,
+          "name": "recommendations",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Рекомендации; NULL"
+        }
+      ],
+      "comment": "Осмотр произведения. UQ(report_id,artwork_id) служит для составной ссылки из реставрации; состояние произведения выводится по последнему осмотру.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "uq_condition_reports_report_id_artwork_id",
+          "fields": [
+            "report_id",
+            "artwork_id"
+          ],
+          "unique": true
+        },
+        {
+          "id": 1,
+          "name": "ix_condition_reports_artwork_id_inspected_at",
+          "fields": [
+            "artwork_id",
+            "inspected_at"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 15,
+      "name": "restoration_works",
+      "x": 910,
+      "y": 1220,
+      "color": "#d97706",
+      "fields": [
+        {
+          "id": 0,
+          "name": "restoration_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "Идентификатор; PK, AI",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Произведение; NN, FK artworks",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "conservator_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Ответственный; NN, FK employees",
+          "unsigned": true
+        },
+        {
+          "id": 3,
+          "name": "based_on_report_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Исходный осмотр; NULL",
+          "unsigned": true
+        },
+        {
+          "id": 4,
+          "name": "work_type",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Вид работ; NN",
+          "size": "150"
+        },
+        {
+          "id": 5,
+          "name": "description",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Описание задания; NN"
+        },
+        {
+          "id": 6,
+          "name": "planned_start",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Плановая дата начала; NN"
+        },
+        {
+          "id": 7,
+          "name": "planned_end",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Плановая дата окончания; NN, >= planned_start"
+        },
+        {
+          "id": 8,
+          "name": "started_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Фактическое начало; NULL",
+          "size": "6"
+        },
+        {
+          "id": 9,
+          "name": "finished_at",
+          "type": "DATETIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Фактическое завершение; NULL",
+          "size": "6"
+        },
+        {
+          "id": 10,
+          "name": "status",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Статус; NN: PLANNED/IN_PROGRESS/COMPLETED/CANCELLED",
+          "size": "20"
+        },
+        {
+          "id": 11,
+          "name": "result_notes",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "Результат; NULL"
+        }
+      ],
+      "comment": "Реставрационная работа. FK(based_on_report_id,artwork_id) → condition_reports(report_id,artwork_id). IN_PROGRESS требует started_at и NULL finished_at; COMPLETED требует оба времени, finished_at >= started_at, непустой результат; PLANNED/CANCELLED не имеют фактических времён в учебной модели. Отмена допустима лишь до начала; это осознанное упрощение.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_restoration_works_artwork_id_status_planned_start",
+          "fields": [
+            "artwork_id",
+            "status",
+            "planned_start"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 16,
+      "name": "artwork_artists",
+      "x": 455,
+      "y": 315,
+      "color": "#2563eb",
+      "fields": [
+        {
+          "id": 0,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Произведение; PK(1), FK artworks",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "artist_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Автор; PK(2), FK artists",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "author_order",
+          "type": "SMALLINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Позиция автора в записи; NN, >0",
+          "unsigned": true
+        }
+      ],
+      "comment": "Авторство. UQ(artwork_id,author_order). Нулевая связность допустима при неизвестном авторстве; не создаём вымышленных авторов. Порядок задаётся при импорте.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "uq_artwork_artists_artwork_id_author_order",
+          "fields": [
+            "artwork_id",
+            "author_order"
+          ],
+          "unique": true
+        },
+        {
+          "id": 1,
+          "name": "ix_artwork_artists_artist_id_artwork_id",
+          "fields": [
+            "artist_id",
+            "artwork_id"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 17,
+      "name": "exhibition_locations",
+      "x": 0,
+      "y": 1110,
+      "color": "#7c3aed",
+      "fields": [
+        {
+          "id": 0,
+          "name": "exhibition_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Выставка; PK(1), FK exhibitions",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "location_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Зал; PK(2), FK locations",
+          "unsigned": true
+        }
+      ],
+      "comment": "Размещение выставки. Только тип GALLERY. В этом учебном варианте допускается совместное использование зала разными выставками, если они не используют одно произведение одновременно. Не моделируем план зала и его отдельные зоны.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    },
+    {
+      "id": 18,
+      "name": "exhibition_artworks",
+      "x": 0,
+      "y": 790,
+      "color": "#7c3aed",
+      "fields": [
+        {
+          "id": 0,
+          "name": "exhibition_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Выставка; PK(1), FK exhibitions",
+          "unsigned": true
+        },
+        {
+          "id": 1,
+          "name": "artwork_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Произведение; PK(2), FK artworks",
+          "unsigned": true
+        },
+        {
+          "id": 2,
+          "name": "location_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "Зал экспонирования; NN",
+          "unsigned": true
+        }
+      ],
+      "comment": "Состав выставки. FK(exhibition_id,location_id) → exhibition_locations(exhibition_id,location_id). Один объект появляется один раз в конкретной выставке, в выбранном зале.",
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_exhibition_artworks_artwork_id_exhibition_id",
+          "fields": [
+            "artwork_id",
+            "exhibition_id"
+          ],
+          "unique": false
+        }
+      ],
+      "uniqueConstraints": [],
+      "locked": false,
+      "collapsed": false
+    }
+  ],
+  "relationships": [
+    {
+      "id": 0,
+      "name": "fk_artworks_department_id_departments",
+      "startTableId": 3,
+      "endTableId": 0,
+      "fields": [
+        {
+          "startFieldId": 4,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 4,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 1,
+      "name": "fk_artworks_classification_id_classifications",
+      "startTableId": 3,
+      "endTableId": 2,
+      "fields": [
+        {
+          "startFieldId": 5,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 5,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 2,
+      "name": "fk_employees_department_id_departments",
+      "startTableId": 5,
+      "endTableId": 0,
+      "fields": [
+        {
+          "startFieldId": 4,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 4,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 3,
+      "name": "fk_artwork_movements_artwork_id_artworks",
+      "startTableId": 6,
+      "endTableId": 3,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 4,
+      "name": "fk_artwork_movements_from_location_id_locations",
+      "startTableId": 6,
+      "endTableId": 4,
+      "fields": [
+        {
+          "startFieldId": 2,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 2,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 5,
+      "name": "fk_artwork_movements_to_location_id_locations",
+      "startTableId": 6,
+      "endTableId": 4,
+      "fields": [
+        {
+          "startFieldId": 3,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 3,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 6,
+      "name": "fk_artwork_movements_employee_id_employees",
+      "startTableId": 6,
+      "endTableId": 5,
+      "fields": [
+        {
+          "startFieldId": 5,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 5,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 7,
+      "name": "fk_exhibitions_curator_id_employees",
+      "startTableId": 7,
+      "endTableId": 5,
+      "fields": [
+        {
+          "startFieldId": 6,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 6,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 8,
+      "name": "fk_tour_sessions_program_id_tour_programs",
+      "startTableId": 10,
+      "endTableId": 8,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 9,
+      "name": "fk_tour_sessions_guide_id_employees",
+      "startTableId": 10,
+      "endTableId": 5,
+      "fields": [
+        {
+          "startFieldId": 2,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 2,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 10,
+      "name": "fk_tour_sessions_visit_date_museum_schedule",
+      "startTableId": 10,
+      "endTableId": 9,
+      "fields": [
+        {
+          "startFieldId": 3,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 3,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 11,
+      "name": "fk_tickets_order_id_orders",
+      "startTableId": 13,
+      "endTableId": 12,
+      "fields": [
+        {
+          "startFieldId": 2,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 2,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 12,
+      "name": "fk_tickets_tariff_id_ticket_tariffs",
+      "startTableId": 13,
+      "endTableId": 11,
+      "fields": [
+        {
+          "startFieldId": 3,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 3,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 13,
+      "name": "fk_tickets_visit_date_museum_schedule",
+      "startTableId": 13,
+      "endTableId": 9,
+      "fields": [
+        {
+          "startFieldId": 4,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 4,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 14,
+      "name": "fk_condition_reports_artwork_id_artworks",
+      "startTableId": 14,
+      "endTableId": 3,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 15,
+      "name": "fk_condition_reports_inspector_id_employees",
+      "startTableId": 14,
+      "endTableId": 5,
+      "fields": [
+        {
+          "startFieldId": 2,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 2,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 16,
+      "name": "fk_restoration_works_artwork_id_artworks",
+      "startTableId": 15,
+      "endTableId": 3,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 17,
+      "name": "fk_restoration_works_conservator_id_employees",
+      "startTableId": 15,
+      "endTableId": 5,
+      "fields": [
+        {
+          "startFieldId": 2,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 2,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 18,
+      "name": "fk_artwork_artists_artwork_id_artworks",
+      "startTableId": 16,
+      "endTableId": 3,
+      "fields": [
+        {
+          "startFieldId": 0,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 0,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 19,
+      "name": "fk_artwork_artists_artist_id_artists",
+      "startTableId": 16,
+      "endTableId": 1,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 20,
+      "name": "fk_exhibition_locations_exhibition_id_exhibitions",
+      "startTableId": 17,
+      "endTableId": 7,
+      "fields": [
+        {
+          "startFieldId": 0,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 0,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 21,
+      "name": "fk_exhibition_locations_location_id_locations",
+      "startTableId": 17,
+      "endTableId": 4,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 22,
+      "name": "fk_exhibition_artworks_exhibition_id_exhibitions",
+      "startTableId": 18,
+      "endTableId": 7,
+      "fields": [
+        {
+          "startFieldId": 0,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 0,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 23,
+      "name": "fk_exhibition_artworks_artwork_id_artworks",
+      "startTableId": 18,
+      "endTableId": 3,
+      "fields": [
+        {
+          "startFieldId": 1,
+          "endFieldId": 0
+        }
+      ],
+      "startFieldId": 1,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 24,
+      "name": "fk_tickets_session_id_visit_date_tour_sessions",
+      "startTableId": 13,
+      "endTableId": 10,
+      "fields": [
+        {
+          "startFieldId": 5,
+          "endFieldId": 0
+        },
+        {
+          "startFieldId": 4,
+          "endFieldId": 3
+        }
+      ],
+      "startFieldId": 5,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 25,
+      "name": "fk_restoration_works_based_on_report_id_artwork_id_condition_rep",
+      "startTableId": 15,
+      "endTableId": 14,
+      "fields": [
+        {
+          "startFieldId": 3,
+          "endFieldId": 0
+        },
+        {
+          "startFieldId": 1,
+          "endFieldId": 1
+        }
+      ],
+      "startFieldId": 3,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": 26,
+      "name": "fk_exhibition_artworks_exhibition_id_location_id_exhibition_loca",
+      "startTableId": 18,
+      "endTableId": 17,
+      "fields": [
+        {
+          "startFieldId": 0,
+          "endFieldId": 0
+        },
+        {
+          "startFieldId": 2,
+          "endFieldId": 1
+        }
+      ],
+      "startFieldId": 0,
+      "endFieldId": 0,
+      "cardinality": "many_to_one",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "notes": [],
+  "subjectAreas": [],
+  "views": [],
+  "types": [],
+  "enums": []
+}

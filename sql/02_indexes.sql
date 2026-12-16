@@ -1,0 +1,21 @@
+-- =============================================================================
+-- 02_indexes.sql — индексы под реальные запросы
+-- Статус: ЗАГЛУШКА — не реализовано.
+-- -----------------------------------------------------------------------------
+-- Требования (docs/05 §3):
+--   * не дублировать PK/UQ и левый префикс существующего индекса;
+--   * учесть автоматически создаваемые InnoDB индексы для FK (SHOW INDEX);
+--   * кандидаты:
+--       artworks(department_id, classification_id), artworks(acquired_on),
+--       artworks(accession_number);
+--       artwork_artists(artist_id, artwork_id);
+--       artwork_movements(artwork_id, moved_at DESC);
+--       exhibitions(status, starts_on, ends_on);
+--       exhibition_artworks(artwork_id, exhibition_id);
+--       tour_sessions(guide_id, visit_date, starts_at, ends_at);
+--       tickets(visit_date, status), tickets(order_id), tickets(session_id, status);
+--       orders(created_at);
+--       condition_reports(artwork_id, inspected_at DESC);
+--       restoration_works(artwork_id, status, planned_start).
+--   * польза подтверждается EXPLAIN / EXPLAIN ANALYZE после загрузки данных.
+-- =============================================================================

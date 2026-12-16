@@ -1,0 +1,28 @@
+# Секреты и локальное окружение
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Сырые данные MoMA (хранятся локально, см. data/README.md)
+data/raw/*
+!data/raw/.gitkeep
+*.csv
+
+# Логи и отчёты импорта
+logs/
+*.log
+data/rejects/
+data/manifest.local.json
+
+# Посторонние файлы, не относящиеся к проекту
+Kvitanciya_bronirovaniya_GreenData.docx
+Kvitanciya_bronirovaniya_GreenData.pdf
+
+# IDE / ОС
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

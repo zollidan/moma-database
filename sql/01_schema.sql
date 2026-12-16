@@ -1,0 +1,15 @@
+-- =============================================================================
+-- 01_schema.sql — создание объектов базы данных (DDL)
+-- Проект: MoMA Database (учебная БД, MySQL 8.4, InnoDB, utf8mb4)
+-- Статус: ЗАГЛУШКА — не реализовано.
+-- -----------------------------------------------------------------------------
+-- Содержание по ТЗ (docs/05 §1, §2; docs/02; docs/03; models/relational/):
+--   * 19 таблиц в порядке зависимостей:
+--     departments, classifications, artists, locations, employees, artworks,
+--     exhibitions, museum_schedule, tour_programs, ticket_tariffs, orders,
+--     artwork_artists, artwork_movements, exhibition_locations,
+--     exhibition_artworks, tour_sessions, condition_reports,
+--     restoration_works, tickets.
+--   * PK, FK (RESTRICT), UNIQUE, CHECK, NOT NULL, DEFAULT, AUTO_INCREMENT.
+--   * Комментарии к таблицам и полям; utf8mb4.
+-- =============================================================================

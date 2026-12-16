@@ -1,0 +1,285 @@
+// MoMA educational ERD v0.2 — source: project dictionary, 16 Dec 2026.
+// Logical database schema for MySQL. CHECK/domain and transaction rules are documented in notes; not executable DDL.
+Project MoMA {
+  database_type: 'MySQL'
+  Note: 'Academic model based on MoMA open data. 19 tables; see business rules and profiling report.'
+}
+
+Table departments [headercolor: #2563eb] {
+  department_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор отдела; PK, AI']
+  name varchar(150) [not null, unique, note: 'Название; NN, UQ']
+  description text [null, note: 'Описание; NULL']
+  Note: 'Музейный отдел. Справочник подразделений, отвечающих за фонд.'
+}
+
+Table artists [headercolor: #2563eb] {
+  artist_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор автора; PK, AI']
+  moma_constituent_id "bigint unsigned" [null, unique, note: 'Идентификатор MoMA; NULL, UQ']
+  display_name varchar(300) [not null, note: 'Отображаемое имя; NN']
+  biography text [null, note: 'Биография; NULL']
+  nationality varchar(150) [null, note: 'Национальность; NULL']
+  begin_year smallint [null, note: 'Год рождения/основания; NULL']
+  end_year smallint [null, note: 'Год смерти/прекращения; NULL']
+  gender varchar(100) [null, note: 'Пол (как в источнике); NULL']
+  wikidata_id varchar(40) [null, note: 'Wikidata ID; NULL']
+  ulan_id varchar(40) [null, note: 'Getty ULAN ID; NULL']
+  Note: 'Автор. Автор может быть физическим лицом, коллективом или организацией; имя не уникально. Годы могут быть неизвестны; по профилю 0 является служебным значением отсутствующей даты (в том числе неизвестная дата окончания). Переводить 0 в NULL, не считать автоматически автора живым. Известные годы упорядочены begin_year <= end_year; для ненулевых пар CHECK. Сомнительные несовместимые значения не исправлять автоматически; журналировать.'
+}
+
+Table classifications [headercolor: #2563eb] {
+  classification_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор категории; PK, AI']
+  name varchar(150) [not null, unique, note: 'Наименование; NN, UQ']
+  description text [null, note: 'Описание; NULL']
+  Note: 'Категория произведения. '
+}
+
+Table artworks [headercolor: #2563eb] {
+  artwork_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор произведения; PK, AI']
+  moma_object_id "bigint unsigned" [null, unique, note: 'Идентификатор MoMA; NULL, UQ']
+  accession_number varchar(150) [not null, note: 'Инвентарный номер; NN, обычный индекс; НЕ UQ']
+  title varchar(1000) [null, note: 'Название; NULL для MoMA, NN для SYNTHETIC']
+  department_id "bigint unsigned" [not null, note: 'Отдел; NN, FK departments']
+  classification_id "bigint unsigned" [not null, note: 'Категория; NN, FK classifications']
+  creation_date_text varchar(250) [null, note: 'Дата/период создания как текст; NULL']
+  medium text [null, note: 'Материал и техника; NULL']
+  dimensions text [null, note: 'Размеры в исходном виде; NULL']
+  height_cm decimal(22,16) [null, note: 'Высота (см); NULL, >=0']
+  width_cm decimal(22,16) [null, note: 'Ширина (см); NULL, >=0']
+  depth_cm decimal(22,16) [null, note: 'Глубина (см); NULL, >=0']
+  acquired_on date [null, note: 'Дата поступления; NULL']
+  credit_line text [null, note: 'Сведения о приобретении; NULL']
+  is_cataloged boolean [null, note: 'Каталогизировано; NULL']
+  source_url varchar(1000) [null, note: 'Ссылка на каталог; NULL']
+  source_on_view varchar(150) [null, note: 'Публичное место показа из снимка; NULL; только справочная строка, не фактическое движение']
+  source_kind varchar(12) [not null, note: 'Происхождение записи; NN, MOMA/SYNTHETIC']
+  indexes {
+    accession_number [name: 'ix_artworks_accession_number']
+    (department_id, classification_id) [name: 'ix_artworks_department_id_classification_id']
+    acquired_on [name: 'ix_artworks_acquired_on']
+  }
+  Note: 'Произведение искусства. У MoMA запись о годе создания может содержать диапазон/текст. Не приводить её принудительно к DATE. Профиль CSV выявил 39 пустых названий, 4 названия длиннее 500 символов и один повтор инвентарного номера MR4606.30 у ObjectID 107303 и 460754. Сохранять обе записи без слияния, логировать повтор номера, уникальность обеспечивать по moma_object_id. Пустое название → NULL; отображаемое название «Без названия» формировать в запросе, не придумывать факт. Пустой регистрационный номер или некорректный ObjectID — reject, но в текущем снимке не обнаружены. Поле source_on_view содержит публичную метку показа именно на момент снимка, включая возможную PS1; не использовать его для автоматического построения исторического журнала. Отсутствующий отдел или класс допустимо нормализовать в явную справочную категорию «Unknown (source missing)» (не фактический отдел). MOMA требует moma_object_id; SYNTHETIC — без внешнего ID, синтетические инвентарные номера с префиксом EDU-.'
+}
+
+Table locations [headercolor: #64748b] {
+  location_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  code varchar(50) [not null, unique, note: 'Код помещения; NN, UQ']
+  name varchar(150) [not null, note: 'Наименование; NN']
+  location_type varchar(20) [not null, note: 'Тип; NN: GALLERY/STORAGE/WORKSHOP']
+  floor_number smallint [null, note: 'Этаж; NULL']
+  capacity "int unsigned" [null, note: 'Вместимость посетителей; NULL, >0 если задана']
+  Note: 'Помещение. Логические пространства; зал, хранилище, реставрационная мастерская. Не предоставляем реальные закрытые адреса хранения.'
+}
+
+Table employees [headercolor: #64748b] {
+  employee_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  employee_code varchar(50) [not null, unique, note: 'Табельный номер; NN, UQ']
+  full_name varchar(250) [not null, note: 'Имя; NN']
+  job_role varchar(20) [not null, note: 'Роль; NN: REGISTRAR/CURATOR/GUIDE/CONSERVATOR/CASHIER/COORDINATOR']
+  department_id "bigint unsigned" [null, note: 'Отдел; NULL, FK departments']
+  is_active boolean [not null, default: 1, note: 'Активность; NN, default 1']
+  Note: 'Сотрудник. Тестовые сотрудники вымышлены. Упрощение: одна профессиональная роль.'
+}
+
+Table artwork_movements [headercolor: #64748b] {
+  movement_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор перемещения; PK, AI']
+  artwork_id "bigint unsigned" [not null, note: 'Произведение; NN, FK artworks']
+  from_location_id "bigint unsigned" [null, note: 'Откуда; NULL, FK locations']
+  to_location_id "bigint unsigned" [not null, note: 'Куда; NN, FK locations']
+  moved_at datetime(6) [not null, note: 'Время; NN']
+  employee_id "bigint unsigned" [not null, note: 'Ответственный; NN, FK employees']
+  reason varchar(255) [not null, note: 'Основание; NN']
+  indexes {
+    (artwork_id, moved_at) [unique, name: 'uq_artwork_movements_artwork_id_moved_at']
+  }
+  Note: 'Перемещение произведения. Журнал только фактических движений. Текущее место = место назначения последней записи по moved_at, movement_id. Без движения место неизвестно. История не редактируется/не удаляется при обычном использовании. UQ(artwork_id,moved_at); from допускается NULL только для первого движения; иначе совпадает с текущим местом и отличается от назначения.'
+}
+
+Table exhibitions [headercolor: #7c3aed] {
+  exhibition_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  title varchar(300) [not null, note: 'Название; NN']
+  description text [null, note: 'Описание; NULL']
+  starts_on date [not null, note: 'Начало; NN']
+  ends_on date [not null, note: 'Окончание; NN']
+  status varchar(20) [not null, note: 'Статус; NN: DRAFT/CONFIRMED/COMPLETED/CANCELLED']
+  curator_id "bigint unsigned" [not null, note: 'Куратор; NN, FK employees']
+  source_url varchar(1000) [null, note: 'Ссылка на публичное описание; NULL']
+  indexes {
+    (status, starts_on, ends_on) [name: 'ix_exhibitions_status_starts_on_ends_on']
+  }
+  Note: 'Выставка. Обе границы даты включительны; статус отражает этап жизненного цикла, «идёт сегодня» выводится по датам и статусу. Состав и даты утверждённой/завершённой выставки замораживаются, изменения требуют возврата в черновик до начала.'
+}
+
+Table tour_programs [headercolor: #0d9488] {
+  program_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  title varchar(250) [not null, note: 'Название; NN']
+  description text [null, note: 'Тематика/описание; NULL']
+  tour_type varchar(20) [not null, note: 'Тип программы; NN: COLLECTION/EXHIBITION/ARCHITECTURE']
+  duration_min "smallint unsigned" [not null, note: 'Нормативная длительность (мин); NN, >0']
+  default_language varchar(20) [not null, note: 'Язык по умолчанию; NN']
+  is_active boolean [not null, default: 1, note: 'Активность; NN, default 1']
+  Note: 'Экскурсионная программа. '
+}
+
+Table museum_schedule [headercolor: #0d9488] {
+  visit_date date [pk, not null, note: 'Дата; PK']
+  is_open boolean [not null, note: 'Открыт для обычных посещений; NN']
+  opens_at time [null, note: 'Время открытия; NULL']
+  closes_at time [null, note: 'Время закрытия; NULL']
+  note varchar(300) [null, note: 'Примечание; NULL']
+  Note: 'День работы музея. Если открыт — обе границы NN, opens_at < closes_at, в пределах суток. Если закрыт — обе NULL. Не используем только день недели: календарь фиксирует исключения.'
+}
+
+Table tour_sessions [headercolor: #0d9488] {
+  session_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  program_id "bigint unsigned" [not null, note: 'Программа; NN, FK tour_programs']
+  guide_id "bigint unsigned" [not null, note: 'Экскурсовод; NN, FK employees']
+  visit_date date [not null, note: 'Дата сеанса; NN, FK museum_schedule']
+  starts_at time [not null, note: 'Начало; NN']
+  ends_at time [not null, note: 'Окончание; NN']
+  language_code varchar(20) [not null, note: 'Язык; NN']
+  access_mode varchar(20) [not null, note: 'Режим; NN: REGULAR/PRIVATE']
+  capacity "smallint unsigned" [not null, note: 'Вместимость; NN, >0']
+  status varchar(20) [not null, note: 'Статус; NN: SCHEDULED/COMPLETED/CANCELLED']
+  indexes {
+    (session_id, visit_date) [unique, name: 'uq_tour_sessions_session_id_visit_date']
+    (guide_id, visit_date, starts_at, ends_at) [name: 'ix_tour_sessions_guide_id_visit_date_starts_at_ends_at']
+  }
+  Note: 'Сеанс экскурсии. starts_at < ends_at; интервалы [start,end), один день. UQ(session_id,visit_date) — для составного FK билета. REGULAR только внутри часов открытого музея; PRIVATE может быть вне обычных часов в открытый день (упрощение). Фактическую продолжительность определяет разность времён, а не дублирующая колонка.'
+}
+
+Table ticket_tariffs [headercolor: #0d9488] {
+  tariff_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  code varchar(60) [not null, unique, note: 'Код тарифа; NN, UQ']
+  name varchar(150) [not null, note: 'Наименование; NN']
+  ticket_kind varchar(20) [not null, note: 'Вид услуги; NN: ADMISSION/TOUR']
+  visitor_category varchar(40) [not null, note: 'Категория посетителя; NN']
+  price_usd decimal(10,2) [not null, note: 'Цена USD; NN, >=0']
+  valid_from date [not null, note: 'Действует с даты; NN']
+  valid_to date [null, note: 'Действует до даты включительно; NULL, >=valid_from']
+  is_active boolean [not null, default: 1, note: 'Активен; NN, default 1']
+  Note: 'Тариф. Тарифы версионируются: новый код/запись при пересмотре цены. Срок проверяется на дату оформления заказа (по местному времени); цена уже оформленного билета хранится отдельно. Не моделируем подтверждение права на льготу.'
+}
+
+Table orders [headercolor: #0d9488] {
+  order_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  order_number varchar(64) [not null, unique, note: 'Номер заказа; NN, UQ']
+  created_at datetime(6) [not null, note: 'Оформлен; NN']
+  sales_channel varchar(15) [not null, note: 'Канал продажи; NN: ONLINE/BOX_OFFICE']
+  buyer_email varchar(254) [null, note: 'Электронная почта покупателя; NULL']
+  indexes {
+    created_at [name: 'ix_orders_created_at']
+  }
+  Note: 'Заказ. Первичный факт продажи фиксируется заказом, подтверждение оплаты вне scope. Сумма и статус заказа выводятся по билетам. Заказ и хотя бы один билет создаются в единой транзакции; пустой заказ не считается допустимым состоянием после commit.'
+}
+
+Table tickets [headercolor: #0d9488] {
+  ticket_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  ticket_number varchar(64) [not null, unique, note: 'Номер билета; NN, UQ']
+  order_id "bigint unsigned" [not null, note: 'Заказ; NN, FK orders']
+  tariff_id "bigint unsigned" [not null, note: 'Тариф; NN, FK ticket_tariffs']
+  visit_date date [not null, note: 'Дата посещения; NN, FK museum_schedule']
+  session_id "bigint unsigned" [null, note: 'Сеанс; NULL']
+  paid_price_usd decimal(10,2) [not null, note: 'Фактическая цена USD; NN, >=0']
+  status varchar(15) [not null, note: 'Статус; NN: ISSUED/USED/CANCELLED']
+  used_at datetime(6) [null, note: 'Время использования; NULL']
+  cancelled_at datetime(6) [null, note: 'Время отмены; NULL']
+  indexes {
+    (session_id, status) [name: 'ix_tickets_session_id_status']
+    (visit_date, status) [name: 'ix_tickets_visit_date_status']
+  }
+  Note: 'Билет. FK(session_id,visit_date) → tour_sessions(session_id,visit_date); для обычного билета session_id NULL. ADMISSION ↔ NULL; TOUR ↔ NN; тип выводится по тарифу. USED требует used_at и отсутствия cancelled_at; CANCELLED требует cancelled_at и отсутствия used_at; ISSUED — обе NULL. ISSUED/USED занимают место; CANCELLED освобождает. Стоимость отменённого билета сохраняется, в сумме выручки его исключаем (учебный полный возврат).'
+}
+
+Table condition_reports [headercolor: #d97706] {
+  report_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  artwork_id "bigint unsigned" [not null, note: 'Произведение; NN, FK artworks']
+  inspector_id "bigint unsigned" [not null, note: 'Реставратор; NN, FK employees']
+  inspected_at datetime(6) [not null, note: 'Дата и время осмотра; NN']
+  condition_grade varchar(20) [not null, increment, note: 'Состояние; NN: GOOD/FAIR/POOR/CRITICAL']
+  findings text [not null, note: 'Описание; NN']
+  recommendations text [null, note: 'Рекомендации; NULL']
+  indexes {
+    (report_id, artwork_id) [unique, name: 'uq_condition_reports_report_id_artwork_id']
+    (artwork_id, inspected_at) [name: 'ix_condition_reports_artwork_id_inspected_at']
+  }
+  Note: 'Осмотр произведения. UQ(report_id,artwork_id) служит для составной ссылки из реставрации; состояние произведения выводится по последнему осмотру.'
+}
+
+Table restoration_works [headercolor: #d97706] {
+  restoration_id "bigint unsigned" [pk, not null, increment, note: 'Идентификатор; PK, AI']
+  artwork_id "bigint unsigned" [not null, note: 'Произведение; NN, FK artworks']
+  conservator_id "bigint unsigned" [not null, note: 'Ответственный; NN, FK employees']
+  based_on_report_id "bigint unsigned" [null, note: 'Исходный осмотр; NULL']
+  work_type varchar(150) [not null, note: 'Вид работ; NN']
+  description text [not null, note: 'Описание задания; NN']
+  planned_start date [not null, note: 'Плановая дата начала; NN']
+  planned_end date [not null, note: 'Плановая дата окончания; NN, >= planned_start']
+  started_at datetime(6) [null, note: 'Фактическое начало; NULL']
+  finished_at datetime(6) [null, note: 'Фактическое завершение; NULL']
+  status varchar(20) [not null, note: 'Статус; NN: PLANNED/IN_PROGRESS/COMPLETED/CANCELLED']
+  result_notes text [null, note: 'Результат; NULL']
+  indexes {
+    (artwork_id, status, planned_start) [name: 'ix_restoration_works_artwork_id_status_planned_start']
+  }
+  Note: 'Реставрационная работа. FK(based_on_report_id,artwork_id) → condition_reports(report_id,artwork_id). IN_PROGRESS требует started_at и NULL finished_at; COMPLETED требует оба времени, finished_at >= started_at, непустой результат; PLANNED/CANCELLED не имеют фактических времён в учебной модели. Отмена допустима лишь до начала; это осознанное упрощение.'
+}
+
+Table artwork_artists [headercolor: #2563eb] {
+  artwork_id "bigint unsigned" [not null, note: 'Произведение; PK(1), FK artworks']
+  artist_id "bigint unsigned" [not null, note: 'Автор; PK(2), FK artists']
+  author_order "smallint unsigned" [not null, note: 'Позиция автора в записи; NN, >0']
+  indexes {
+    (artwork_id, artist_id) [pk]
+    (artwork_id, author_order) [unique, name: 'uq_artwork_artists_artwork_id_author_order']
+    (artist_id, artwork_id) [name: 'ix_artwork_artists_artist_id_artwork_id']
+  }
+  Note: 'Авторство. UQ(artwork_id,author_order). Нулевая связность допустима при неизвестном авторстве; не создаём вымышленных авторов. Порядок задаётся при импорте.'
+}
+
+Table exhibition_locations [headercolor: #7c3aed] {
+  exhibition_id "bigint unsigned" [not null, note: 'Выставка; PK(1), FK exhibitions']
+  location_id "bigint unsigned" [not null, note: 'Зал; PK(2), FK locations']
+  indexes {
+    (exhibition_id, location_id) [pk]
+  }
+  Note: 'Размещение выставки. Только тип GALLERY. В этом учебном варианте допускается совместное использование зала разными выставками, если они не используют одно произведение одновременно. Не моделируем план зала и его отдельные зоны.'
+}
+
+Table exhibition_artworks [headercolor: #7c3aed] {
+  exhibition_id "bigint unsigned" [not null, note: 'Выставка; PK(1), FK exhibitions']
+  artwork_id "bigint unsigned" [not null, note: 'Произведение; PK(2), FK artworks']
+  location_id "bigint unsigned" [not null, note: 'Зал экспонирования; NN']
+  indexes {
+    (exhibition_id, artwork_id) [pk]
+    (artwork_id, exhibition_id) [name: 'ix_exhibition_artworks_artwork_id_exhibition_id']
+  }
+  Note: 'Состав выставки. FK(exhibition_id,location_id) → exhibition_locations(exhibition_id,location_id). Один объект появляется один раз в конкретной выставке, в выбранном зале.'
+}
+
+Ref fk_artworks_department_id_departments: artworks.department_id > departments.department_id [delete: restrict, update: restrict]
+Ref fk_artworks_classification_id_classifications: artworks.classification_id > classifications.classification_id [delete: restrict, update: restrict]
+Ref fk_employees_department_id_departments: employees.department_id > departments.department_id [delete: restrict, update: restrict]
+Ref fk_artwork_movements_artwork_id_artworks: artwork_movements.artwork_id > artworks.artwork_id [delete: restrict, update: restrict]
+Ref fk_artwork_movements_from_location_id_locations: artwork_movements.from_location_id > locations.location_id [delete: restrict, update: restrict]
+Ref fk_artwork_movements_to_location_id_locations: artwork_movements.to_location_id > locations.location_id [delete: restrict, update: restrict]
+Ref fk_artwork_movements_employee_id_employees: artwork_movements.employee_id > employees.employee_id [delete: restrict, update: restrict]
+Ref fk_exhibitions_curator_id_employees: exhibitions.curator_id > employees.employee_id [delete: restrict, update: restrict]
+Ref fk_tour_sessions_program_id_tour_programs: tour_sessions.program_id > tour_programs.program_id [delete: restrict, update: restrict]
+Ref fk_tour_sessions_guide_id_employees: tour_sessions.guide_id > employees.employee_id [delete: restrict, update: restrict]
+Ref fk_tour_sessions_visit_date_museum_schedule: tour_sessions.visit_date > museum_schedule.visit_date [delete: restrict, update: restrict]
+Ref fk_tickets_order_id_orders: tickets.order_id > orders.order_id [delete: restrict, update: restrict]
+Ref fk_tickets_tariff_id_ticket_tariffs: tickets.tariff_id > ticket_tariffs.tariff_id [delete: restrict, update: restrict]
+Ref fk_tickets_visit_date_museum_schedule: tickets.visit_date > museum_schedule.visit_date [delete: restrict, update: restrict]
+Ref fk_condition_reports_artwork_id_artworks: condition_reports.artwork_id > artworks.artwork_id [delete: restrict, update: restrict]
+Ref fk_condition_reports_inspector_id_employees: condition_reports.inspector_id > employees.employee_id [delete: restrict, update: restrict]
+Ref fk_restoration_works_artwork_id_artworks: restoration_works.artwork_id > artworks.artwork_id [delete: restrict, update: restrict]
+Ref fk_restoration_works_conservator_id_employees: restoration_works.conservator_id > employees.employee_id [delete: restrict, update: restrict]
+Ref fk_artwork_artists_artwork_id_artworks: artwork_artists.artwork_id > artworks.artwork_id [delete: restrict, update: restrict]
+Ref fk_artwork_artists_artist_id_artists: artwork_artists.artist_id > artists.artist_id [delete: restrict, update: restrict]
+Ref fk_exhibition_locations_exhibition_id_exhibitions: exhibition_locations.exhibition_id > exhibitions.exhibition_id [delete: restrict, update: restrict]
+Ref fk_exhibition_locations_location_id_locations: exhibition_locations.location_id > locations.location_id [delete: restrict, update: restrict]
+Ref fk_exhibition_artworks_exhibition_id_exhibitions: exhibition_artworks.exhibition_id > exhibitions.exhibition_id [delete: restrict, update: restrict]
+Ref fk_exhibition_artworks_artwork_id_artworks: exhibition_artworks.artwork_id > artworks.artwork_id [delete: restrict, update: restrict]
+Ref fk_tickets_session_id_visit_date_tour_sessions: tickets.(session_id, visit_date) > tour_sessions.(session_id, visit_date) [delete: restrict, update: restrict]
+Ref fk_restoration_works_based_on_report_id_artwork_id_condition_rep: restoration_works.(based_on_report_id, artwork_id) > condition_reports.(report_id, artwork_id) [delete: restrict, update: restrict]
+Ref fk_exhibition_artworks_exhibition_id_location_id_exhibition_loca: exhibition_artworks.(exhibition_id, location_id) > exhibition_locations.(exhibition_id, location_id) [delete: restrict, update: restrict]
