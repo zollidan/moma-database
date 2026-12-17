@@ -24,6 +24,27 @@ data/
     └── Artworks.csv
 ```
 
+## Импорт в MySQL 8.4
+
+Требуется Python 3.10+ и `mysql-connector-python` (`python -m pip install mysql-connector-python`).
+Задайте `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`,
+`MYSQL_PASSWORD`, `MYSQL_CHARSET` в среде или локальном `.env` (переменные
+среды имеют приоритет; пароль не передавайте аргументом командной строки).
+Скрипт загружает локальный `.env`, не выводит пароль и не сохраняет его в отчёты.
+
+```powershell
+python scripts/import_moma.py collection
+# либо: python scripts/import_moma.py data/raw
+```
+
+Без аргумента используется `data/raw`. До соединения с БД проверяются
+UTF-8 CSV, точные заголовки и LFS pointer. Импорт пяти таблиц каталога
+транзакционный; при ошибке все изменения откатываются. Отчёт и
+`manifest.json`/`rejects/` создаются в `data/` (переопределить:
+`--report-dir PATH`). Manifest фиксирует фактический commit Git, содержащий
+файл, либо `unknown` при отсутствии доказательства, размер, SHA-256,
+заголовок, строки и CC0 1.0. Отчёты и исходные выгрузки не коммитить.
+
 ## Ожидаемые объёмы (по профилю, не факт импорта)
 
 - `Artists.csv`: 16 023 записи, 9 колонок.

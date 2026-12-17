@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="2700" viewBox="0 0 3600 2700">
+<title>MoMA logical ER model — Crow's Foot Information Engineering</title>
+<desc>Editable SVG fallback. Oracle Data Modeler project not included or verified. Logical entities and relationship register derived from docs/02 and docs/03.</desc>
+<defs>
+ <style>
+  text{font-family:Arial,sans-serif;fill:#172554}
+  .title{font-size:42px;font-weight:bold}.subtitle{font-size:22px;fill:#334155}
+  .entity{fill:#fff;stroke:#334155;stroke-width:2}.head{fill:#dbeafe;stroke:#334155;stroke-width:2}
+  .name{font-size:21px;font-weight:bold}.attr{font-size:17px}
+  .panel{fill:#f8fafc;stroke:#64748b;stroke-width:2}.rel{font-size:17px}
+  .note{font-size:17px;fill:#7c2d12}
+ </style>
+</defs>
+<rect width="3600" height="2700" fill="#fff"/>
+<text class="title" x="55" y="58">MoMA — логическая ER-модель</text>
+<text class="subtitle" x="55" y="94">Crow’s Foot · Information Engineering · логический уровень · ◆ UID/PK · ◇ альтернативный UID</text>
+<text class="subtitle" x="55" y="124">Crow’s Foot: ○| — 0..1 · || — 1 · ○&lt; — 0..N · |&lt; — 1..N; у концов связей даны минимум и максимум.</text>
+<!-- Entities are independent editable SVG groups. Coordinates use a 4-column landscape grid. -->
+<g id="departments" transform="translate(55 155)">
+ <rect class="entity" width="840" height="210"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Отдел</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор отдела</text><text class="attr" x="16" y="89">◇ Наименование (уникальное)</text><text class="attr" x="16" y="113">Описание (необязательно)</text>
+</g>
+<g id="classifications" transform="translate(945 155)">
+ <rect class="entity" width="840" height="210"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Категория произведения</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор категории</text><text class="attr" x="16" y="89">◇ Наименование (уникальное)</text><text class="attr" x="16" y="113">Описание (необязательно)</text>
+</g>
+<g id="artists" transform="translate(1835 155)">
+ <rect class="entity" width="840" height="330"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Автор</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор автора</text><text class="attr" x="16" y="89">◇ Идентификатор MoMA (необязательно)</text><text class="attr" x="16" y="113">Отображаемое имя; биография (необязательно)</text><text class="attr" x="16" y="137">Национальность; год рождения/основания (необязательно)</text><text class="attr" x="16" y="161">Год смерти/прекращения; пол (необязательно)</text><text class="attr" x="16" y="185">Wikidata ID; Getty ULAN ID (необязательно)</text>
+</g>
+<g id="artworks" transform="translate(2725 155)">
+ <rect class="entity" width="820" height="450"/><rect class="head" width="820" height="38"/><text class="name" x="12" y="27">Произведение</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор; ◇ ID MoMA (необязательно)</text><text class="attr" x="16" y="89">Инвентарный номер; название (может отсутствовать)</text><text class="attr" x="16" y="113">Дата/период создания (текст, необязательно)</text><text class="attr" x="16" y="137">Материал и техника; размеры (необязательно)</text><text class="attr" x="16" y="161">Высота / ширина / глубина (необязательно)</text><text class="attr" x="16" y="185">Дата поступления; сведения о приобретении</text><text class="attr" x="16" y="209">Каталогизировано; ссылка на источник (необязательно)</text><text class="attr" x="16" y="233">Публичное место из снимка (необязательно)</text><text class="attr" x="16" y="257">Происхождение записи: MoMA / учебная</text>
+</g>
+<g id="locations" transform="translate(55 525)">
+ <rect class="entity" width="840" height="270"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Помещение</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор помещения</text><text class="attr" x="16" y="89">◇ Код помещения; наименование</text><text class="attr" x="16" y="113">Тип: зал / хранилище / мастерская</text><text class="attr" x="16" y="137">Этаж (необязательно)</text><text class="attr" x="16" y="161">Вместимость посетителей (необязательно)</text>
+</g>
+<g id="employees" transform="translate(945 525)">
+ <rect class="entity" width="840" height="270"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Сотрудник</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор; ◇ табельный номер</text><text class="attr" x="16" y="89">Имя; профессиональная роль</text><text class="attr" x="16" y="113">Отдел (необязательно)</text><text class="attr" x="16" y="137">Активность</text><text class="attr" x="16" y="161">Роли: регистратор, куратор, гид, реставратор, кассир, координатор</text>
+</g>
+<g id="movements" transform="translate(1835 525)">
+ <rect class="entity" width="840" height="270"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Перемещение произведения</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор перемещения</text><text class="attr" x="16" y="89">Время; основание</text><text class="attr" x="16" y="113">Исходное помещение (необязательно; NULL для первого движения)</text><text class="attr" x="16" y="137">Назначенное помещение</text><text class="attr" x="16" y="161">Текущее место — производно от последнего события</text>
+</g>
+<g id="exhibitions" transform="translate(2725 655)">
+ <rect class="entity" width="820" height="330"/><rect class="head" width="820" height="38"/><text class="name" x="12" y="27">Выставка</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор выставки; название</text><text class="attr" x="16" y="89">Описание (необязательно); начало / окончание</text><text class="attr" x="16" y="113">Статус: черновик / утверждена / завершена / отменена</text><text class="attr" x="16" y="137">Публичная ссылка (необязательно)</text><text class="attr" x="16" y="161">Куратор — обязательная связь с сотрудником</text>
+</g>
+<g id="programs" transform="translate(55 925)">
+ <rect class="entity" width="840" height="330"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Экскурсионная программа</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор программы; название</text><text class="attr" x="16" y="89">Описание (необязательно); тип программы</text><text class="attr" x="16" y="113">Нормативная длительность</text><text class="attr" x="16" y="137">Язык по умолчанию; активность</text>
+</g>
+<g id="schedule" transform="translate(945 925)">
+ <rect class="entity" width="840" height="330"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">День работы музея</text>
+ <text class="attr" x="16" y="65">◆ Дата</text><text class="attr" x="16" y="89">Открыт для обычных посещений</text><text class="attr" x="16" y="113">Время открытия / закрытия (необязательно)</text><text class="attr" x="16" y="137">Примечание (необязательно)</text>
+</g>
+<g id="sessions" transform="translate(1835 925)">
+ <rect class="entity" width="840" height="330"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Сеанс экскурсии</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор сеанса</text><text class="attr" x="16" y="89">Начало / окончание; язык</text><text class="attr" x="16" y="113">Режим: обычный / частный; вместимость</text><text class="attr" x="16" y="137">Статус</text><text class="attr" x="16" y="161">Обязательны программа, экскурсовод и день работы</text>
+</g>
+<g id="tariffs" transform="translate(2725 1065)">
+ <rect class="entity" width="820" height="330"/><rect class="head" width="820" height="38"/><text class="name" x="12" y="27">Тариф</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор тарифа; ◇ код</text><text class="attr" x="16" y="89">Наименование; вид услуги; категория посетителя</text><text class="attr" x="16" y="113">Цена (USD); действует с / по</text><text class="attr" x="16" y="137">Активность</text>
+</g>
+<g id="orders" transform="translate(55 1385)">
+ <rect class="entity" width="840" height="270"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Заказ</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор заказа; ◇ номер заказа</text><text class="attr" x="16" y="89">Время оформления; канал продажи</text><text class="attr" x="16" y="113">Электронная почта покупателя (необязательно)</text><text class="attr" x="16" y="137">После фиксации содержит минимум один билет</text>
+</g>
+<g id="tickets" transform="translate(945 1385)">
+ <rect class="entity" width="840" height="330"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Билет</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор билета; ◇ номер билета</text><text class="attr" x="16" y="89">Дата посещения; фактическая цена</text><text class="attr" x="16" y="113">Статус; время использования / отмены</text><text class="attr" x="16" y="137">Обязательны заказ, тариф, день посещения</text><text class="attr" x="16" y="161">Сеанс экскурсии — необязателен</text>
+</g>
+<g id="reports" transform="translate(1835 1385)">
+ <rect class="entity" width="840" height="270"/><rect class="head" width="840" height="38"/><text class="name" x="12" y="27">Осмотр произведения</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор осмотра</text><text class="attr" x="16" y="89">Дата и время; состояние</text><text class="attr" x="16" y="113">Описание; рекомендации (необязательно)</text><text class="attr" x="16" y="137">Обязательны произведение и инспектор</text>
+</g>
+<g id="restorations" transform="translate(2725 1465)">
+ <rect class="entity" width="820" height="330"/><rect class="head" width="820" height="38"/><text class="name" x="12" y="27">Реставрационная работа</text>
+ <text class="attr" x="16" y="65">◆ Идентификатор работы; вид работ</text><text class="attr" x="16" y="89">Описание задания; плановое начало / окончание</text><text class="attr" x="16" y="113">Фактическое начало / завершение</text><text class="attr" x="16" y="137">Статус; результат (необязательно)</text><text class="attr" x="16" y="161">Исходный осмотр необязателен, но если задан —</text><text class="attr" x="16" y="185">должен относиться к тому же произведению</text>
+</g>
+<!-- Relationship register; direct M:N semantics retained, not replaced by physical link entities. -->
+<rect class="panel" x="55" y="1830" width="3490" height="815" rx="8"/>
+<text class="name" x="75" y="1868">Связи (Information Engineering / Crow’s Foot). A — B; кратности у концов: A / B.</text>
+<text class="rel" x="75" y="1905">Отдел — отвечает за — Произведение: 1 / 0..N · Категория — классифицирует — Произведение: 1 / 0..N · Отдел — закреплён — Сотрудник: 0..N / 0..1</text>
+<text class="rel" x="75" y="1937">Автор — создал — Произведение (M:N напрямую): 0..N / 0..N · Произведение — имеет историю — Перемещение: 1 / 0..N</text>
+<text class="rel" x="75" y="1969">Помещение — исходное место — Перемещение: 0..N / 0..1 · Помещение — место назначения — Перемещение: 0..N / 1</text>
+<text class="rel" x="75" y="2001">Сотрудник — зарегистрировал — Перемещение: 0..N / 1 · Сотрудник — курирует — Выставка: 0..N / 1</text>
+<text class="rel" x="75" y="2033">Выставка — включает — Произведение (M:N напрямую): 0..N / 0..N · Выставка — занимает — Помещение (M:N напрямую): 0..N / 0..N</text>
+<text class="rel" x="75" y="2065">Произведение назначается в один из залов выставки; это ограничение связи «экспонирует», а не вторая независимая связь и не отдельная таблица.</text>
+<text class="rel" x="75" y="2097">Экскурсионная программа — планирует — Сеанс: 0..N / 1 · Сотрудник — проводит — Сеанс: 0..N / 1 · День работы — включает — Сеанс: 0..N / 1</text>
+<text class="rel" x="75" y="2129">Заказ — содержит — Билет: 1..N / 1 · Тариф — определяет цену — Билет: 0..N / 1 · День работы — действует на — Билет: 0..N / 1</text>
+<text class="rel" x="75" y="2161">Сеанс — резервирует место — Билет: 0..N / 0..1 (сеанс необязателен) · Произведение — осматривается — Осмотр: 0..N / 1</text>
+<text class="rel" x="75" y="2193">Сотрудник — выполняет осмотр — Осмотр: 0..N / 1 · Произведение — реставрируется — Работа: 0..N / 1 · Сотрудник — выполняет работу — Работа: 0..N / 1</text>
+<text class="rel" x="75" y="2225">Осмотр — обосновывает — Реставрационная работа: 0..N / 0..1 (исходный осмотр необязателен)</text>
+<text class="note" x="75" y="2275">Правила жизненного цикла: черновая выставка может быть пустой; утверждённая — минимум 1 произведение и 1 зал; только залы.</text>
+<text class="note" x="75" y="2307">В одной выставке произведение указано один раз и в одном назначенном зале. Подтверждённые/завершённые выставки не пересекаются по датам для одной работы.</text>
+<text class="note" x="75" y="2339">Зал могут совместно занимать выставки, если не показывают одновременно одно произведение. Не моделируются зоны зала.</text>
+<text class="note" x="75" y="2371">Текущий зал произведения не хранится как самостоятельная связь: он выводится из последнего фактического перемещения.</text>
+<text class="subtitle" x="75" y="2425">Логические имена и состав атрибутов — docs/02; семантика, опциональность, мощности и бизнес-правила — docs/03 §§1–3.</text>
+<text class="subtitle" x="75" y="2460">Резервный редактируемый SVG. Не является проектом Oracle SQL Developer Data Modeler.</text>
+</svg>

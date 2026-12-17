@@ -1,21 +1,20 @@
 -- =============================================================================
--- 02_indexes.sql — индексы под реальные запросы
--- Статус: ЗАГЛУШКА — не реализовано.
--- -----------------------------------------------------------------------------
--- Требования (docs/05 §3):
---   * не дублировать PK/UQ и левый префикс существующего индекса;
---   * учесть автоматически создаваемые InnoDB индексы для FK (SHOW INDEX);
---   * кандидаты:
---       artworks(department_id, classification_id), artworks(acquired_on),
---       artworks(accession_number);
---       artwork_artists(artist_id, artwork_id);
---       artwork_movements(artwork_id, moved_at DESC);
---       exhibitions(status, starts_on, ends_on);
---       exhibition_artworks(artwork_id, exhibition_id);
---       tour_sessions(guide_id, visit_date, starts_at, ends_at);
---       tickets(visit_date, status), tickets(order_id), tickets(session_id, status);
---       orders(created_at);
---       condition_reports(artwork_id, inspected_at DESC);
---       restoration_works(artwork_id, status, planned_start).
---   * польза подтверждается EXPLAIN / EXPLAIN ANALYZE после загрузки данных.
+-- 02_indexes.sql — минимальные поисковые индексы для каталожных выборок.
+-- Запускать один раз после 01_schema.sql и полного импорта CSV (и до 07_queries.sql);
+-- это отдельный скрипт DDL и не должен применяться к общей рабочей БД без проверки.
+-- Не добавлены индексы, уже покрытые PK/UQ или левым префиксом: в частности,
+-- artwork_artists.artist_id и artworks.department_id/classification_id уже имеют
+-- FK-индексы InnoDB. Расширенные secondary keys InnoDB также учитывают PK в
+-- secondary leaf, поэтому отдельный (artist_id, artwork_id) не нужен.
+-- Выбор основан на полном каталоге (161042 works / 16023 artists / 176884 links):
+-- Q01/Q02/Q07-подобный поиск по имени автора с фильтром каталога и прямой поиск
+-- accession_number. На синтетических операционных таблицах измерений нет.
+-- Повторный запуск намеренно завершится duplicate-key-name: применить ровно раз.
+
+-- Имя автора не уникально: поддерживает точечный фильтр авторства, используемый
+-- Q01/Q02 и детализацией авторских счётчиков Q07.
+CREATE INDEX ix_artists_display_name ON artists (display_name);
+
+-- Обычный, не уникальный индекс: профиль содержит две разные записи MR4606.30.
+CREATE INDEX ix_artworks_accession_number ON artworks (accession_number);
 -- =============================================================================
