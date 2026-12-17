@@ -1,0 +1,29 @@
+MoMA Database — supplemental domain checks, 2026-12-17
+Revision: 9f42b096173e057778080b2176a8fc909449a8c0
+MySQL 8.4.13; disposable Docker database. Applied 01_schema.sql,
+06_seed.sql and 04_triggers.sql in batch. foreign_key_checks=1.
+
+START TRANSACTION;
+INSERT INTO artworks(moma_object_id,accession_number,department_id,classification_id,source_kind)
+VALUES (0,'AUDIT-INVALID-ZERO-ID',1,1,'MOMA'), (999999999,'',1,1,'MOMA');
+DOM-01: 1 row with MoMA ObjectID=0 accepted (docs/04 requires a positive ID).
+DOM-02: 1 row with an empty accession_number accepted (NOT NULL alone).
+
+UPDATE ticket_tariffs SET ticket_kind='TOUR',price_usd=99.00 WHERE tariff_id=1;
+DOM-03: ticket 1 then joined to kind TOUR with session_id NULL;
+its original paid price 30.00 remained unchanged, current tariff price 99.00.
+Expected: keep historical price and prevent changing ticket service semantics.
+Actual: historical price is protected, related kind is not.
+
+UPDATE orders SET created_at='2026-12-20 12:00:00' WHERE order_id=6;
+DOM-04: ticket 6 used_at=2026-12-19 12:00, created_at=2026-12-20 12:00,
+used_at < created_at = 1. The ticket update trigger did not fire.
+
+UPDATE departments SET department_id=70007 WHERE department_id=7;
+DOM-05: unreferenced department PK changed despite ON UPDATE RESTRICT.
+This tests the documentation's general immutability claim, not FK integrity.
+
+ROLLBACK;
+Observed after rollback: inserted test artworks=0; tariff kind=ADMISSION;
+order 6 original creation date=2026-12-12; new department PK rows=0.
+No live database writes were made.

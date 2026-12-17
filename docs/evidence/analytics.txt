@@ -1,0 +1,36 @@
+MoMA Database — independent analytics checks, 2026-12-17
+Revision: 9f42b096173e057778080b2176a8fc909449a8c0
+MySQL 8.4.13; disposable Docker database. Applied 01_schema.sql,
+06_seed.sql, 03_views.sql, 04_triggers.sql, 05_procedures.sql in batch.
+The live database was not used for this test.
+
+ANA-01: Compare v_tour_availability with P01 for an inactive tour program.
+Fixture: open NY date (today + 30 days), REGULAR future session 65001 within
+public hours, guide 3, capacity 4, no tickets, SCHEDULED, program 7 inactive.
+SELECT v.session_id,p.is_active,v.sale_available,v.remaining_seats
+FROM v_tour_availability v JOIN tour_sessions s USING (session_id)
+JOIN tour_programs p USING(program_id) WHERE v.session_id=65001;
+
+session_id  is_active  sale_available  remaining_seats
+65001       0          1               4
+
+CALL sp_sell_tickets(@d,65001,'ONLINE',NULL,
+  JSON_ARRAY(JSON_OBJECT('tariff_id',5,'quantity',1)));
+Client exit=1
+ERROR 1644 (45000): Session is missing, inactive, not scheduled, or not in the future
+
+Expected: sale_available=0 when sale is blocked by inactive program.
+Actual: analytic flag=1; transaction API correctly refused the sale.
+Finding: v_tour_availability is not a faithful availability indicator.
+
+ANA-02: Inspect columns of v_order_summary via information_schema.columns:
+order_id, order_number, created_at, ticket_count, revenue_usd, cancelled_ticket_count.
+Expected per docs/02 «Производные данные»: aggregate order status.
+Actual: no derived order status is exposed. Counts alone are not an order status.
+
+ANA-03: SELECT SUM(sold_ticket_count), SUM(revenue_usd),SUM(attendance_count)
+FROM v_ticket_daily_metrics;
+7, 96.00, 1
+Expected on seed: 7 net-sold tickets / USD 96.00 / 1 actual visit.
+Actual matches. This view cannot also return a cancellation series because
+its input excludes CANCELLED. v_order_summary counts cancellations per order.

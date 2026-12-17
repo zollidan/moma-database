@@ -1,0 +1,95 @@
+Run: disposable container moma-audit-9f42b09-extra-20261217-mysql; network moma-audit-9f42b09-extra-20261217-net; volume moma-audit-9f42b09-extra-20261217-vol. Image mysql:8.4; client: mysql  Ver 8.4.13 for Linux on x86_64 (MySQL Community Server - GPL); audit_app ready; credentials omitted. Settings utf8mb4/utf8mb4_0900_ai_ci, log-bin-trust-function-creators=1, TZ America/New_York; no host port exposed. Commands use docker exec mysql --batch --show-warnings, never --force; no .env/live database. Dates NY-relative.
+LOAD 01_schema.sql
+LOAD 06_seed.sql
+LOAD 03_views.sql
+LOAD 04_triggers.sql
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+LOAD 05_procedures.sql
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+Warning (Code 1287): 'BINARY expr' is deprecated and will be removed in a future release. Please use CAST instead
+LOAD 02_indexes.sql
+RUN sql/09_business_rules_tests.sql as audit_app (no --force)
+Note (Code 1305): PROCEDURE moma_audit.audit09_guard does not exist
+Note (Code 1305): PROCEDURE moma_audit.audit09_expect_error does not exist
+Note (Code 1305): PROCEDURE moma_audit.audit09_run does not exist
+actual
+GUARD PASS: schema=moma_audit, seeded 19 base tables, expected routines/triggers/views present
+actual
+FAIL P09-A BR-15: capacity=1, direct ISSUED TOUR tickets=2, view occupied_count=2, persisted in transaction=YES
+actual
+FAIL P09-B1 BR-16: status=CANCELLED, attached tickets=1, persisted in transaction=YES
+actual
+FAIL P09-B2 BR-24: is_open=0, tickets on date=2, session rows=1, persisted in transaction=YES
+actual
+FAIL P09-C BR-17/order composition: distinct tariff kinds=2, tickets=2, persisted in transaction=YES
+actual
+FAIL P09-D1 BR-13/14: overlapping non-cancelled sessions for guide=3, rows=2, persisted in transaction=YES
+actual
+FAIL P09-D2 BR-14: overlapping raw INSERT accepted; guide=3, overlapping rows=3, persisted in transaction=YES
+actual
+FAIL P09-D3 BR-13: assigned employee role=REGISTRAR, accepted session id=13, persisted in transaction=YES
+actual
+FAIL P09-E1 BR-09/12: overlapping confirmed events=2, overlap date=2026-12-18, persisted in transaction=YES
+actual
+FAIL P09-E2 BR-29: restoration status=IN_PROGRESS, started_at=2026-12-17 11:24:00.405192, actual exhibition interval=2026-12-17..2026-12-19, restoration actual start date=2026-12-17, active confirmed overlapping events=1, persisted in transaction=YES
+actual
+FAIL P09-E3 BR-34: active restorations=2, second restoration id=9, persisted in transaction=YES
+actual
+FAIL P09-F BR-11: assigned hall type=STORAGE; used gallery type after direct UPDATE=STORAGE, persisted in transaction=YES
+actual
+FAIL P09-G BR-27: accepted inspector role=REGISTRAR, report_id=8, persisted in transaction=YES
+actual
+P09-I PASS BR-25 view tie: equal inspected_at=2026-12-17 11:24:00.405192, selected report_id=10, expected greatest report_id=10, grade=POOR
+actual
+P09-H1 PASS constraint probe: observed SQLSTATE 23000 errno 1048 message=Column 'order_number' cannot be null
+actual
+P09-H2 PASS constraint probe: observed SQLSTATE 45000 errno 1644 message=ADMISSION requires no session; TOUR requires a session
+actual
+P09-H3 PASS constraint probe: observed SQLSTATE 45000 errno 1644 message=ADMISSION requires no session; TOUR requires a session
+actual
+P09-H4 PASS constraint probe: observed SQLSTATE 23000 errno 1048 message=Column 'ticket_number' cannot be null
+actual
+P09-H5 context: seed tariff_id=4 active=0, valid_to=2025-12-31, order_date=2026-12-17; expected trigger message=Ticket tariff is inactive or not valid on order date
+actual
+P09-H5 PASS constraint probe: observed SQLSTATE 45000 errno 1644 message=Ticket tariff is inactive or not valid on order date
+actual
+P09-H6 PASS constraint probe: observed SQLSTATE 23000 errno 1062 message=Duplicate entry 'EDU-ORD-001' for key 'orders.uq_orders_order_number'
+actual
+P09-H7 PASS constraint probe: observed SQLSTATE 23000 errno 1062 message=Duplicate entry 'EDU-TKT-001' for key 'tickets.uq_tickets_ticket_number'
+actual
+P09-H8 PASS constraint probe: observed SQLSTATE HY000 errno 3819 message=Check constraint 'chk_ticket_tariffs_price' is violated.
+actual
+P09-H9 PASS constraint probe: observed SQLSTATE HY000 errno 3819 message=Check constraint 'chk_museum_schedule_hours' is violated.
+actual
+P09-H10 PASS constraint probe: observed SQLSTATE HY000 errno 3819 message=Check constraint 'chk_restoration_works_runtime' is violated.
+actual
+CLEANUP PASS: orders 7/7, tickets 8/8, schedule 7/7, sessions 7/7, artworks 7/7, exhibitions 7/7, exhibition links 7/7, placements 8/8, locations 7/7, restorations 7/7, reports 7/7, movements 9/9, tariffs 7/7
+base_tables
+19
+tickets
+8
+orders
+7
+Final rerun summary: 23 scenario outcomes (12 observed BR bypasses: P09-A, B1, B2, C, D1, D2, D3, E1, E2, E3, F, G; 10 expected constraint/T01 negatives H1-H10 with actual errno/SQLSTATE/message above; 1 tie positive P09-I). Assertions verified the target rows and statuses before emitting any keyed FAIL/PASS result. P09-E2 actual exhibition [2026-12-17, 2026-12-19] contains restoration start date 2026-12-17; one confirmed assigned event intersects that actual interval. Cleanup PASS matched all 13 tracked table counts; post-run totals remained 19 base tables, 7 orders, 8 tickets. Client exited 0; `FAIL BR` outputs are the expected audit findings. Helper procedures dropped on successful completion.
+Independent controller rerun (new disposable MySQL 8.4 / audit_app):
+  Loaded 01 -> 06 -> 03 -> 04 -> 05 -> 02; ran 07 -> 08 -> 09 in batch.
+  08_tests.sql: 23 automatic PASS.
+  09_business_rules_tests.sql: 11 PASS; 12 observed violations; cleanup passed.
+  P09-E2: restoration started at 2026-12-17 11:25:31.515004 within the
+    active confirmed exhibit interval 2026-12-17..2026-12-19, accepted by raw DML.
+  End state: 8 seed tickets, no audit09 helper routines.
+  09 restored calendar count 8/8. The eighth row was left by 08
+    (TC14/17/18 shared @tc_day fixture); original seed has seven calendar rows.

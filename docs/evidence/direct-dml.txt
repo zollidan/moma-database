@@ -1,0 +1,15 @@
+# Direct-DML integrity probes — disposable MySQL 8.4.13, main 9f42b09
+Run as `audit_app` (observed USER() audit_app@localhost, CURRENT_USER() audit_app@%; account initialized as MYSQL_USER, no live credentials). SQL probes used START TRANSACTION/ROLLBACK and no --force; helpers/scripts only in Windows %TEMP%. No secrets recorded.
+
+Observed, each raw DML operation succeeded before ROLLBACK:
+- RAW-EMPTY-ORDER: INSERT orders without tickets succeeds => BR-17 can be violated by ordinary app DML.
+- RAW-CANCELLED-SESSION: direct session status CANCELLED followed by a TOUR ticket INSERT against that session succeeds => BR-16 bypass via raw DML. This individual probe does not show excess capacity.
+- RAW-EMPTY-CONFIRMED: direct status UPDATE produced CONFIRMED exhibition with 0 halls and 0 artworks => BR-09 bypass.
+- RAW-CLOSED-DAY: direct admission ticket INSERT on newly inserted museum_schedule date with is_open=0 succeeds => BR-24 bypass.
+- RAW-MOVEMENT-HISTORY: UPDATE artwork_movements succeeds => BR-05 append-only not enforced for app user.
+- RAW-INSPECTION-HISTORY: UPDATE condition_reports succeeds => BR-25 append-only not enforced.
+- RAW-TARIFF: UPDATE ticket_tariffs price succeeds => version/history mutation is possible (BR-21; existing ticket price itself remains trigger-immutable).
+Post-rollback observations: raw orders=0; raw exhibition=0; movement probe modification=0. All raw mutations isolated and rolled back.
+
+Expected vs observed constraints, via actual TC probes: unique 1062/23000 (TC01B, TC02B); FK child reference 1452/23000 (TC03, TC08, TC10, TC16); CHECK 3819/HY000 (TC07, TC11); FK parent RESTRICT 1451/23000 (TC22A-C). TC04 confirms nullable creation_date_text is accepted; no separate NOT NULL errno probe was executed.
+No runtime proof recorded for role changes/rescheduling direct DML, mixed-kind order behavior, condition-report tie resolution, or movement tie (the schema has UQ artwork_id+moved_at); these remain for controller follow-up, not inferred PASS. TC12 active restoration and TC13 overlap/adjacency/cancelled-role scenarios did pass via 08_tests.sql.

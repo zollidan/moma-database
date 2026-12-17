@@ -1,0 +1,31 @@
+MoMA Database — supplemental movement/history/delete checks, 2026-12-17
+Revision: 9f42b096173e057778080b2176a8fc909449a8c0
+MySQL 8.4.13; disposable Docker database. Applied 01_schema.sql,
+06_seed.sql, 03_views.sql, 04_triggers.sql in batch. foreign_key_checks=1.
+
+HIST-01 (BR-06)
+START TRANSACTION;
+Read current_location_id=1 for artwork 1 from v_artwork_current_location.
+INSERT INTO artwork_movements(artwork_id,from_location_id,to_location_id,
+                             moved_at,employee_id,reason)
+VALUES (1,5,6,@previous_time+INTERVAL 1 SECOND,1,'AUDIT invalid movement origin');
+Actual saved row within transaction: previous location=1, from=5, to=6.
+Expected: refusal because recorded origin does not match the previous location.
+ROLLBACK;
+
+HIST-02 (BR-05)
+START TRANSACTION;
+DELETE FROM artwork_movements WHERE movement_id=2;
+Actual: DELETE accepted, artwork 1 current location reverted from 1 to 4.
+
+HIST-03 (BR-25)
+DELETE FROM condition_reports WHERE report_id=1;
+Actual: DELETE accepted, count for report_id=1 became 0.
+The chosen report is historical and has no dependent restoration reference.
+
+HIST-04 (BR-17)
+DELETE FROM tickets WHERE ticket_id=3;
+Actual: DELETE accepted, order_id=2 remained with zero tickets.
+ROLLBACK;
+Actual after rollback: artwork 1 location=1, report_id=1 count=1,
+order_id=2 ticket count=1. No live database writes were made.

@@ -1,0 +1,24 @@
+# Functional/Integrity runtime evidence — main 9f42b09
+Scope: disposable local container only; no live `moma-mysql` connection; `.env` not read. No production SQL/data or README edits.
+Container: `moma-audit-9f42b09-func-20261217-mysql`; dedicated network `moma-audit-9f42b09-func-20261217-net`; volume `moma-audit-9f42b09-func-20261217-vol`; image mysql:8.4; observed server 8.4.13; database moma_audit; local user audit_app (MYSQL_USER init grants all on moma_audit, CURRENT_USER() observed audit_app@%). Container used compose-equivalent utf8mb4/utf8mb4_0900_ai_ci, log-bin-trust-function-creators=1, TZ America/New_York; Docker mapped a random 127.0.0.1 host port, but all SQL connections used `docker exec` only. Temp script paths under Windows %TEMP%; credentials omitted.
+Executed from repository root with mysql 8.4.13 client (`--batch --show-warnings`, no `--force`): 01_schema.sql -> 06_seed.sql -> 03_views.sql -> 04_triggers.sql -> 05_procedures.sql -> 02_indexes.sql -> 07_queries.sql -> 08_tests.sql. The first container initialization attempt only reached MySQL startup (healthcheck polling was invalid because image has no HEALTHCHECK); it loaded no schema/data. Successful run used mysqladmin ping before load. 07 is read-only queries; test run 08 was single-client.
+Observed baseline: 19 base tables; 8 seed tickets; Q01/Q02 both returned 2; Q05/Q07 returned 7 authors including zero-work author; P1 grouped revenue and attendance returned expected grouped rows (CANCELLED excluded); P2 session 1 capacity=4, occupied=1, remaining=3; P3 returned 7 works including 2 with NULL location; P4 returned 7 works including artwork 7 with NULL latest report. Seed current-date-dependent output is preserved as observed (DB local day 2026-12-17).
+
+TC execution (08_tests.sql output; PASS means assertion emitted PASS):
+TC01A PASS repeated accession on distinct ObjectIDs; TC01B PASS UQ errno 1062 / SQLSTATE 23000.
+TC02A PASS M:N cardinalities; TC02B PASS UQ errno 1062 / SQLSTATE 23000.
+TC03 PASS FK errno 1452 / SQLSTATE 23000.
+TC04 PASS nullable creation_date_text; TC05 PASS unknown location for no movement.
+TC06A/B/C PASS first and successive movements, latest location, duplicate destination rejected and history unchanged.
+TC07 PASS CHECK errno 3819 / HY000; TC08 PASS composite FK errno 1452 / 23000.
+TC09A-F PASS interval boundary conflict, cancellation ignored, empty/non-gallery refusal and no partial state.
+TC10 PASS composite FK errno 1452 / 23000; TC11 PASS CHECK errno 3819 / HY000.
+TC12A-F and state assertions PASS future exhibition conflict, open-ended active restoration, incompatible exhibition, repeat start, only one active restoration.
+TC13B-E PASS guide overlap rejected SQLSTATE 45000; adjacency, cancelled overlap, and different guide accepted.
+TC14A-C PASS full-session fixture and cancelled/full-session P01 refusals with exact messages and unchanged orders/tickets.
+TC15 NOT RUN (two-client concurrency explicitly excluded).
+TC16 PASS session/date composite FK errno 1452 / 23000.
+TC17 PASS free ticket issued at USD 0; TC18 PASS tariff version history retained old sale at 30.00 and new tariff sale at 99.00; TC19 PASS USED ticket repeat transition rejected errno 1644 / 45000; TC20A-C PASS cancellation releases seat and transaction rollback restores ISSUED; TC21 PASS closed-day P01 rejection, exact message and no side effects; TC22A-C PASS FK RESTRICT errno 1451 / 23000; TC23 PASS all 19 base tables have >=7 rows; TC24 PASS non-empty Q01/Q02 result multisets match.
+TC25 NOT RUN: importer/full import explicitly excluded. TC15 and TC25 are the only TC01..25 markers that did not PASS; no claim made for them.
+MySQL emitted deprecation warnings for `BINARY expr` (1287) during trigger/procedure creation/execution; test assertions still passed.
+Post-probe root verification: 19 base tables, 8 tickets, and 0 orders with `RAW-%` prefix remained.

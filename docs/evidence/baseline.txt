@@ -1,0 +1,64 @@
+MoMA Database — read-only baseline inventory, 2026-12-17
+Source: git ls-remote origin refs/heads/main; git rev-parse HEAD
+origin/main and local HEAD: 9f42b096173e057778080b2176a8fc909449a8c0
+The live database was used only for SELECT/SHOW metadata and counts. All
+mutating probes were run separately. No .env contents or passwords recorded.
+
+Connection: docker compose exec -T mysql, mysql using the container's existing
+MYSQL_USER/MYSQL_DATABASE; password supplied by MYSQL_PWD inside the container.
+
+mysql> SELECT VERSION(), DATABASE(), CURRENT_USER(), @@session.transaction_isolation,
+    -> @@session.sql_mode, @@session.foreign_key_checks;
+8.4.13  moma  moma@%  REPEATABLE-READ
+ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+foreign_key_checks=1
+mysql> SHOW GRANTS;
+GRANT USAGE ON *.* TO `moma`@`%`
+GRANT ALL PRIVILEGES ON `moma`.* TO `moma`@`%`
+
+mysql> SELECT User,Host,account_locked FROM mysql.user ORDER BY User,Host;
+moma              %          N
+mysql.infoschema  localhost  Y
+mysql.session     localhost  Y
+mysql.sys         localhost  Y
+root              %          N
+root              localhost  N
+mysql> SELECT FROM_USER,FROM_HOST,TO_USER,TO_HOST FROM mysql.role_edges;
+0 rows
+
+Schema counts from information_schema:
+BASE TABLE 19; base-table columns 134; VIEW 6; TRIGGER 2; PROCEDURE 5.
+PRIMARY KEY 19; FOREIGN KEY 27; UNIQUE 13; CHECK 35.
+REFERENTIAL_CONSTRAINTS: 27 / 27 ON DELETE RESTRICT and ON UPDATE RESTRICT.
+
+Read-only counts:
+artworks total=161049, MOMA=161042, SYNTHETIC=7
+artists total=16030, non-null moma_constituent_id=16023
+artwork_artists total=176891
+Control row: 79802  472.1941  The Starry Night
+
+Read-only FK anti-joins over the full live snapshot:
+27 of 27 constraints checked with all child FK components IS NOT NULL;
+0 constraints with orphan rows. Composite relationships used all columns.
+Public NULL titles=39; repeated-title extra rows=50632 under the table
+collation; public works without author links=1257; coauthored public works=8219.
+Public duplicate ObjectID groups=0; rows with accession MR4606.30=2.
+Observed empty orders=0; oversold sessions=0;
+open-restoration / confirmed-exhibition overlaps=0.
+Zero observed anomalies in the stored snapshot does not test write protection.
+
+Model inventory:
+MoMA_v0.2.drawdb.json: 19 tables / 134 fields / 27 relationships.
+MoMA_v0.2.dbml: 19 tables / 27 Ref; table names match DDL.
+All 134 table-qualified field names match in DDL, DBML and drawDB.
+Foreign-key endpoint comparison (child table/ordered columns and parent
+table/ordered columns) found 0 differences for each model against DDL.
+DBML and drawDB both mark condition_reports.condition_grade as increment;
+SQL uses VARCHAR(20) NOT NULL + domain CHECK, without AUTO_INCREMENT.
+Conceptual deliverables are SVG/PDF drafts; no Oracle .dmd in the revision.
+
+Source verification: Get-FileHash -Algorithm SHA256 <CSV>; git -C collection rev-parse HEAD
+collection checkout: b33c6bc362913b28fd0943d05c65a881bfe3e573
+Artists.csv   c81ad6af95906d485c51432cc39514240e2ef6b63e55eabae939836745c39f79
+Artworks.csv  8b32f47ee79a8d2c5f908affa660dbde9ed1285ca15df28eae00ee8966114f90
+Both hashes match docs/06.

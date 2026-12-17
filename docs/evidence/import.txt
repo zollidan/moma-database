@@ -1,0 +1,102 @@
+TC25 import repeatability audit — commit 9f42b096173e057778080b2176a8fc909449a8c0
+==================================================================================
+
+Safety / exact environment
+--------------------------
+MySQL ran only in disposable Docker container moma-audit-mysql-9f42b09 on
+private network moma-audit-net-9f42b09; schema moma_audit. No live server and
+no .env access/change. Repository was mounted read-only into a temporary
+python:3.12-slim container. Import output used /tmp/report1 and /tmp/report2,
+not repository paths. A temporary root password was provided by environment
+variable and is redacted here; no credential is recorded.
+
+Versions: Docker Engine 29.10.1; MySQL Community Server 8.4.13;
+Python 3.12-slim; mysql-connector-python installed with pip in the temporary
+container. Collection CSVs were read from repository collection/ in full.
+Pre-import database was provisioned by running, in this order:
+  sql/01_schema.sql
+  sql/06_seed.sql
+  sql/04_triggers.sql
+  sql/03_views.sql
+  sql/02_indexes.sql
+  sql/05_procedures.sql
+
+Exact repeat command (executed twice sequentially in the same disposable
+container/database; MYSQL_PASSWORD redacted):
+
+  docker run --rm --network moma-audit-net-9f42b09 \
+    -v "<repo-root>:/repo:ro" -w /repo python:3.12-slim \
+    sh -c 'pip -q install mysql-connector-python &&
+      MYSQL_HOST=moma-audit-mysql-9f42b09 MYSQL_USER=root \
+      MYSQL_PASSWORD=<REDACTED> MYSQL_DATABASE=moma_audit \
+      python scripts/import_moma.py collection --report-dir /tmp/report1 &&
+      MYSQL_HOST=moma-audit-mysql-9f42b09 MYSQL_USER=root \
+      MYSQL_PASSWORD=<REDACTED> MYSQL_DATABASE=moma_audit \
+      python scripts/import_moma.py collection --report-dir /tmp/report2'
+
+Both invocations exited 0. First completed at 2026-12-17T16:01:06.820320+00:00;
+second at 2026-12-17T16:01:35.020625+00:00.
+
+Both runs reported identical counts:
+  source rows: Artists.csv 16,023; Artworks.csv 161,042
+  accepted/imported: Artists.csv 16,023; Artworks.csv 161,042
+  rejected: 0 artists; 0 artworks
+  distinct authors: 16,023
+  linked artworks: 159,785
+  author links: 176,884
+  unmatched constituent IDs: 0
+  warnings: 5
+  raw_equals_accepted_plus_rejected: true
+
+Post-repeat database queries returned:
+  MOMA artworks: 161,042 rows; 161,042 distinct external ObjectIDs;
+    ObjectID minimum 2, maximum 523711
+  imported artists: 16,023 rows; 16,023 distinct external ConstituentIDs
+  all artworks: MOMA 161,042; SYNTHETIC 7
+  synthetic artists: 7 (moma_constituent_id IS NULL)
+  synthetic artwork-author links: 7
+  accession MR4606.30 has two distinct external records, both retained:
+    ObjectID 107303, "Joseph Cantor House Project, Indianapolis, Indiana",
+      artwork_id 90263
+    ObjectID 460754, "Joseph Cantor House, Indianapolis, IN (Notes.)",
+      artwork_id 147981
+  ObjectID 79802, accession 472.1941, "The Starry Night", artwork_id 74256
+
+Assessment and limitations
+--------------------------
+Repeat import completed without duplicates/count drift; external identity
+uniqueness, known records, artwork-author count, and synthetic rows/links
+survived. The two MR4606.30 rows demonstrate duplicate accession values do
+not collapse distinct ObjectIDs. The final numeric artwork_id mappings above
+were captured after the repeat; a before-first-run mapping snapshot was not
+captured, so exact artwork_id preservation across the two executions is not
+asserted independently. Stable external IDs/counts and final mappings are
+evidenced, not a byte-for-byte before/after row dump.
+
+Both report directories were temporary and removed with their container.
+No malformed-CSV or duplicate-external-ID probe was run. No import timing or
+resource benchmark was collected; the full run completed twice successfully.
+
+Independent full mapping check — new disposable MySQL 8.4 / schema + seed
+------------------------------------------------------------------------
+The controller ran `python /work/scripts/import_moma.py /work/collection
+--report-dir /tmp/report-{1,2}` twice via Python 3.12 Docker with a read-only
+checkout mount and MySQL user restricted to its test schema.
+After each call, selected sorted tuples, incrementally computed SHA-256
+of UTF-8 compact JSON tuples with a newline per tuple, and asserted identical
+counts/digests across imports. For author links, also independently parsed
+the CSV, sorted by numeric ObjectID, and compared the full ordered digest.
+
+Tuple key / number of rows / SHA-256 (both executions):
+(ObjectID, author_order, ConstituentID) / 176884 /
+  7a35009e502605deb344a50bfc2f5a421841e0391880364077f2f0a50bcceca0
+(ObjectID, artwork_id) / 161042 /
+  bc6c615e7a469902dbf0980aac2c77e3e27fcc1a218e1feec6bd9ce439873fee
+(ConstituentID, artist_id) / 16023 /
+  87bcc225af941595a69c9cee0b6c1a36996a1462cc1377dcd627fbb4a22b0c9f
+Synthetic (artwork_id, artist_id, author_order) / 7 /
+  cdb790d1b6a4a702152b3948fb1cd13f3c50578e65c18eabc6ce25bbc3754ef7
+Author-order digest from the source matched both database digests. Both runs
+reported zero rejects and source = accepted + rejected. Mapping stability now
+has after-first and after-second snapshots; identical values in all non-key
+catalogue columns and simultaneous import processes were not asserted.
