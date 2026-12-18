@@ -35,10 +35,6 @@ local function page_break(heading)
   if not heading.classes:includes("appendix") then
     return nil
   end
-  if FORMAT == "docx" then
-    local br = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
-    return {pandoc.RawBlock("openxml", br), heading}
-  end
   if FORMAT:match("^html") then
     heading.attributes.style = "break-before: page; page-break-before: always"
     return heading

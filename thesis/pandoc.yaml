@@ -24,6 +24,7 @@ resource-path:
   - chapters
 filters:
   - include-appendices.lua
+  - docx-layout.lua
 bibliography: references.bib
 csl: gost.csl
 metadata:
