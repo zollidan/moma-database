@@ -1,0 +1,31 @@
+# Run Pandoc from thesis/ so input and resource paths resolve consistently.
+from: markdown
+input-files:
+  - chapters/00_introduction.md
+  - chapters/01_01_domain.md
+  - chapters/01_02_conceptual_model.md
+  - chapters/01_03_dbms_selection.md
+  - chapters/01_04_relational_model.md
+  - chapters/02_01_database_creation.md
+  - chapters/02_02_data_population.md
+  - chapters/02_03_sql_queries.md
+  - chapters/02_04_triggers.md
+  - chapters/02_05_procedures.md
+  - chapters/03_conclusion.md
+  - appendices/appendix_a_ddl.md
+  - appendices/appendix_b_seed.md
+  - appendices/appendix_v_queries.md
+  - appendices/appendix_g_triggers.md
+  - appendices/appendix_d_procedures.md
+  - appendices/appendix_e_import.md
+  - appendices/appendix_zh_testing.md
+resource-path:
+  - .
+  - chapters
+filters:
+  - include-appendices.lua
+bibliography: references.bib
+csl: gost.csl
+metadata:
+  lang: ru-RU
+  link-citations: true

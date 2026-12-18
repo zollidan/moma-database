@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text"
+       default-locale="ru-RU" demote-non-dropping-particle="never">
+  <info>
+    <title>РЭУ — ГОСТ Р 7.0.100–2018 (нумерованный список)</title>
+    <id>https://github.com/zollidan/moma-database/blob/main/thesis/gost.csl</id>
+    <link href="https://github.com/zollidan/moma-database/blob/main/thesis/gost.csl" rel="self"/>
+    <category citation-format="numeric"/>
+    <updated>2026-12-18T00:00:00+00:00</updated>
+  </info>
+  <locale xml:lang="ru-RU">
+    <terms><term name="et-al"></term></terms>
+  </locale>
+  <macro name="group">
+    <choose>
+      <if type="report"><text value="1"/></if>
+      <else-if type="book article-journal" match="any"><text value="2"/></else-if>
+      <else><text value="3"/></else>
+    </choose>
+  </macro>
+  <macro name="sort-author">
+    <names variable="author">
+      <name name-as-sort-order="all"/>
+      <substitute><text variable="title"/></substitute>
+    </names>
+  </macro>
+  <macro name="heading-author">
+    <choose>
+      <if type="book article-journal" match="any">
+        <names variable="author" suffix=". ">
+          <name name-as-sort-order="first" sort-separator=", " initialize-with=". "
+                et-al-min="2" et-al-use-first="1"/>
+          <et-al font-style="normal"/>
+        </names>
+      </if>
+    </choose>
+  </macro>
+  <macro name="title-and-responsibility">
+    <group delimiter=" / ">
+      <group delimiter=". ">
+        <text variable="title"/>
+        <text variable="version" prefix="Версия "/>
+      </group>
+      <names variable="author">
+        <name delimiter=", " initialize-with=". "/>
+      </names>
+    </group>
+  </macro>
+  <macro name="publication">
+    <group delimiter=", ">
+      <group delimiter=" : ">
+        <text variable="publisher-place"/>
+        <text variable="publisher"/>
+      </group>
+      <date variable="issued"><date-part name="year"/></date>
+    </group>
+  </macro>
+  <macro name="access">
+    <choose>
+      <if variable="URL">
+        <group delimiter=" ">
+          <text variable="URL" prefix="URL: "/>
+          <date variable="accessed" prefix="(дата обращения: " suffix=")" delimiter=".">
+            <date-part name="day" form="numeric-leading-zeros"/>
+            <date-part name="month" form="numeric-leading-zeros"/>
+            <date-part name="year"/>
+          </date>
+        </group>
+      </if>
+    </choose>
+  </macro>
+  <citation>
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter="; ">
+      <group delimiter=", ">
+        <text variable="citation-number"/>
+        <group delimiter=" ">
+          <label variable="locator" form="short"/>
+          <text variable="locator"/>
+        </group>
+      </group>
+    </layout>
+  </citation>
+  <bibliography entry-spacing="0">
+    <sort>
+      <key macro="group"/>
+      <key macro="sort-author"/>
+      <key variable="title"/>
+    </sort>
+    <layout suffix=".">
+      <text variable="citation-number" suffix=". "/>
+      <text macro="heading-author"/>
+      <group delimiter=". — ">
+        <group delimiter=" // ">
+          <text macro="title-and-responsibility"/>
+          <text variable="container-title"/>
+        </group>
+        <number variable="edition" form="numeric" suffix="-е изд."/>
+        <text macro="publication"/>
+        <group delimiter=", ">
+          <text variable="volume" prefix="Т. "/>
+          <text variable="issue" prefix="№ "/>
+        </group>
+        <text variable="page" prefix="С. "/>
+        <text variable="number-of-pages" suffix=" с."/>
+        <text variable="collection-title" prefix="(" suffix=")"/>
+        <text variable="ISBN" prefix="ISBN "/>
+        <text variable="DOI" prefix="DOI "/>
+        <choose>
+          <if variable="URL"><text value="Текст : электронный"/></if>
+        </choose>
+        <text macro="access"/>
+        <text variable="note"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>
